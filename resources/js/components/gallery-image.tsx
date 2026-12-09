@@ -10,10 +10,9 @@ interface Props {
      * Jadi field itu dipakai sebagai penanda "thumbnail tersedia" saja.
      */
     hasThumbnail: boolean;
+    /** Awalan URL proxy berkas. Bawaan: laporan harian klien; investor memakai proxy-nya sendiri. */
+    urlBase?: string;
 }
-
-const original = (id: number) => `/files/daily-report-media/${id}`;
-const thumbnail = (id: number) => `/files/daily-report-media/${id}/thumbnail`;
 
 /**
  * Gambar di grid galeri. Memuat versi thumbnail (~100 KB) alih-alih foto
@@ -26,7 +25,14 @@ const thumbnail = (id: number) => `/files/daily-report-media/${id}/thumbnail`;
  * tanpa fallback ini pengguna akan melihat kotak gambar rusak alih-alih
  * fotonya.
  */
-export function GalleryImage({ mediaId, alt, hasThumbnail }: Props) {
+export function GalleryImage({
+    mediaId,
+    alt,
+    hasThumbnail,
+    urlBase = '/files/daily-report-media',
+}: Props) {
+    const original = (id: number) => `${urlBase}/${id}`;
+    const thumbnail = (id: number) => `${urlBase}/${id}/thumbnail`;
     const [fallback, setFallback] = useState(!hasThumbnail);
 
     return (

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -97,6 +98,72 @@ class ErpApiClient
         );
     }
 
+    // ---- Investor (token login email + password, `api/v1/investor/*`) ----
+    // Sengaja TANPA cache: datanya kecil, dan angka investasi/penarikan harus
+    // langsung berubah setelah investor mengajukan/membatalkan penarikan.
+
+    public function investorMe(): ?array
+    {
+        return $this->get('/investor/me');
+    }
+
+    public function investorInvestments(): ?array
+    {
+        return $this->get('/investor/investments');
+    }
+
+    public function investorInvestment(int $investmentId): ?array
+    {
+        return $this->get("/investor/investments/{$investmentId}");
+    }
+
+    public function investorReports(int $investmentId, int $page = 1): ?array
+    {
+        return $this->get("/investor/investments/{$investmentId}/daily-reports?page={$page}");
+    }
+
+    public function investorReport(int $investmentId, int $reportId): ?array
+    {
+        return $this->get("/investor/investments/{$investmentId}/daily-reports/{$reportId}");
+    }
+
+    public function investorOffers(): ?array
+    {
+        return $this->get('/investor/offers');
+    }
+
+    public function investorCalculator(): ?array
+    {
+        return $this->cachedGet('investor_calculator', '/investor/calculator', self::CACHE_TTL_DETAIL);
+    }
+
+    public function investorNotifications(int $page = 1): ?array
+    {
+        return $this->get("/investor/notifications?page={$page}");
+    }
+
+    /**
+     * Kirim perubahan (POST/PUT) ke ERP. Beda dengan get(): response gagal
+     * TIDAK dibuang jadi null, karena pemanggil perlu pesan validasi 422 ERP
+     * untuk ditampilkan di form. Koneksi gagal → null.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function send(string $method, string $path, array $data = []): ?Response
+    {
+        if (! $this->token) {
+            return null;
+        }
+
+        try {
+            return $this->client()->send(strtoupper($method), rtrim(config('services.erp.base_url'), '/').$path, ['json' => $data]);
+        } catch (ConnectionException $e) {
+            report($e);
+
+            return null;
+        }
+    }
+
     /**
      * Proxy stream byte file dari ERP — dipanggil dari FileProxyController,
      * bukan browser klien langsung, supaya token Bearer tidak pernah sampai
@@ -118,7 +185,7 @@ class ErpApiClient
                 ->timeout(30)
                 ->withOptions(['stream' => true])
                 ->get(rtrim(config('services.erp.base_url'), '/').$path);
-        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+        } catch (ConnectionException $e) {
             report($e);
             abort(502, 'Tidak bisa menghubungi ERP.');
         }
@@ -175,7 +242,7 @@ class ErpApiClient
             $response = $this->client()
                 ->timeout(20)
                 ->get(rtrim(config('services.erp.base_url'), '/').$path);
-        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+        } catch (ConnectionException $e) {
             report($e);
 
             return null;
@@ -240,7 +307,7 @@ class ErpApiClient
 
         try {
             $response = $this->client()->get(rtrim(config('services.erp.base_url'), '/').$path);
-        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+        } catch (ConnectionException $e) {
             report($e);
 
             return null;

@@ -7,17 +7,27 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Ganti middleware `auth` lama — tidak ada akun/password lagi, jadi tidak
- * ada guard Laravel untuk dicek. "Login" di app ini cuma berarti session PHP
- * menyimpan token Sanctum ERP hasil PIN (lihat PortalLoginController) — kalau
- * belum ada, arahkan ke halaman masuk PIN.
+ * Ganti middleware `auth` lama — tidak ada akun Laravel di app ini. "Login"
+ * = session PHP menyimpan token Sanctum ERP: hasil PIN (klien) atau email +
+ * password (investor), dibedakan `portal.kind`. Belum login → halaman masuk.
+ *
+ * `portal.session:client` / `portal.session:investor` membatasi jenis sesi:
+ * investor membuka halaman klien (atau sebaliknya) diarahkan ke berandanya
+ * sendiri. Token-nya juga ditolak di sisi ERP, ini hanya supaya tidak muncul
+ * halaman kosong/error. Sesi lama tanpa `portal.kind` = klien.
  */
 class EnsurePortalSession
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $kind = null): Response
     {
         if (! $request->session()->get('portal.token')) {
             return redirect()->route('login');
+        }
+
+        $current = $request->session()->get('portal.kind', 'client');
+
+        if ($kind !== null && $kind !== $current) {
+            return redirect()->route($current === 'investor' ? 'investor.home' : 'dashboard');
         }
 
         return $next($request);

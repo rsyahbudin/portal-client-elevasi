@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ErpApiClient;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,39 +12,44 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * "Login" di app ini = tukar PIN 6 digit (per proyek/kawasan) + nama dengan
- * token Sanctum dari ERP. Tidak ada akun sama sekali — token & label scope
- * cuma hidup di session PHP (lihat EnsurePortalSession), tidak pernah
- * disimpan permanen di DB. Nama diminta tiap kali masuk supaya ERP bisa
- * mencatat siapa (bebas ketik nama) & kapan lewat audit log — bukan untuk
- * identifikasi/otentikasi, PIN-nya yang jadi kunci akses.
+ * Satu halaman masuk untuk dua jenis pengguna:
+ *
+ * - **Klien**: PIN 6 digit (per proyek/kawasan) + nama → token Sanctum ERP.
+ *   Tidak ada akun — satu PIN dipakai bergantian oleh pengawas klien; nama
+ *   diminta tiap masuk supaya ERP mencatat siapa yang memantau.
+ * - **Investor**: email + password akun investor yang dibuat staf di ERP.
+ *
+ * Token & label hanya hidup di session PHP (`portal.kind` = client|investor,
+ * lihat EnsurePortalSession), tidak pernah disimpan di DB portal.
  */
 class PortalLoginController extends Controller
 {
-    public function create(): Response
+    public function create(Request $request): Response|RedirectResponse
     {
-        return Inertia::render('auth/login');
+        if ($request->session()->get('portal.token')) {
+            return redirect()->route($request->session()->get('portal.kind') === 'investor' ? 'investor.home' : 'dashboard');
+        }
+
+        return Inertia::render('auth/login', [
+            'mode' => $request->query('mode') === 'investor' ? 'investor' : 'client',
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
+    {
+        return $request->input('mode') === 'investor'
+            ? $this->investorLogin($request)
+            : $this->clientLogin($request);
+    }
+
+    private function clientLogin(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'pin' => 'required|string|size:6',
             'name' => 'required|string|max:255',
         ]);
 
-        try {
-            $response = Http::acceptJson()->timeout(10)->post(
-                rtrim(config('services.erp.base_url'), '/').'/portal/login',
-                $validated,
-            );
-        } catch (ConnectionException $e) {
-            report($e);
-
-            throw ValidationException::withMessages([
-                'pin' => 'Tidak bisa menghubungi server — coba lagi sebentar.',
-            ]);
-        }
+        $response = $this->post('/portal/login', $validated, 'pin');
 
         if (! $response->successful()) {
             throw ValidationException::withMessages([
@@ -54,6 +60,7 @@ class PortalLoginController extends Controller
         $data = $response->json();
 
         $request->session()->regenerate();
+        $request->session()->put('portal.kind', 'client');
         $request->session()->put('portal.token', $data['token']);
         $request->session()->put('portal.scope', $data['scope']);
         $request->session()->put('portal.label', $data['label']);
@@ -62,17 +69,61 @@ class PortalLoginController extends Controller
         return redirect()->intended(route('dashboard'));
     }
 
+    private function investorLogin(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => 'required|email|max:150',
+            'password' => 'required|string|max:255',
+        ]);
+
+        $response = $this->post('/investor/login', [...$validated, 'device_name' => 'portal'], 'email');
+
+        if (! $response->successful()) {
+            throw ValidationException::withMessages([
+                'email' => $response->json('errors.email.0') ?? 'Email atau password salah.',
+            ]);
+        }
+
+        $data = $response->json();
+
+        $request->session()->regenerate();
+        $request->session()->put('portal.kind', 'investor');
+        $request->session()->put('portal.token', $data['token']);
+        $request->session()->put('portal.scope', null);
+        $request->session()->put('portal.label', 'Investor');
+        $request->session()->put('portal.viewer_name', $data['investor']['name'] ?? $validated['email']);
+
+        return redirect()->intended(route('investor.home'));
+    }
+
     /**
-     * Cuma bersihkan session BROWSER INI — sengaja TIDAK memanggil ERP untuk
-     * mencabut token, karena satu PIN bisa dipakai banyak orang sekaligus
-     * (itu memang tujuannya); mencabut token di sini akan ikut nge-logout
-     * semua orang lain yang masih pakai PIN yang sama.
+     * Klien: hanya bersihkan session browser ini — TIDAK mencabut token di ERP,
+     * karena satu PIN dipakai banyak orang sekaligus. Investor: token itu
+     * miliknya sendiri, jadi dicabut juga di ERP.
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->session()->forget(['portal.token', 'portal.scope', 'portal.label', 'portal.viewer_name']);
+        if ($request->session()->get('portal.kind') === 'investor') {
+            (new ErpApiClient)->send('post', '/investor/logout');
+        }
+
+        $request->session()->forget(['portal.kind', 'portal.token', 'portal.scope', 'portal.label', 'portal.viewer_name']);
         $request->session()->regenerate();
 
         return redirect()->route('login');
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function post(string $path, array $data, string $errorField): \Illuminate\Http\Client\Response
+    {
+        try {
+            return Http::acceptJson()->timeout(10)->post(rtrim(config('services.erp.base_url'), '/').$path, $data);
+        } catch (ConnectionException $e) {
+            report($e);
+
+            throw ValidationException::withMessages([
+                $errorField => 'Tidak bisa menghubungi server — coba lagi sebentar.',
+            ]);
+        }
     }
 }

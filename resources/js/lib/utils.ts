@@ -36,3 +36,8 @@ export function formatMonthID(value: string): string {
     if (Number.isNaN(date.getTime())) return value;
     return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(date);
 }
+
+/** 1500000 -> "Rp 1.500.000" (rupiah bulat). */
+export function formatRupiah(value: number | null | undefined): string {
+    return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Math.round(value ?? 0))}`;
+}
