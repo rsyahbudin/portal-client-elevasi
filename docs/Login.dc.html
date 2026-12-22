@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Masuk — Portal Elevasi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0D0F}
+a{color:#FFD23F}a:hover{color:#FFE27A}
+button,input{font:inherit}
+.dots{background-color:#0C0D0F;background-image:radial-gradient(#25282E 1px,transparent 1.2px);background-size:22px 22px}
+.mode{flex:1 1 160px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:18px;border:1.5px solid #2A2E35;background:#15171B;color:#F4F4F2;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.mode:hover{border-color:#5A606B;transform:translateY(-2px)}
+.mode-on{border-color:#FFD23F;background:#1C1A10}
+.mode-on:hover{border-color:#FFD23F}
+.mode .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#23262C;color:#F4F4F2}
+.mode-on .ic{background:#FFD23F;color:#0C0D0F}
+.field{width:100%;box-sizing:border-box;min-height:52px;padding:12px 16px;border:1.5px solid #2A2E35;border-radius:14px;background:#0F1113;color:#F4F4F2;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field::placeholder{color:#7C828C}
+.field:focus{border-color:#FFD23F;box-shadow:0 0 0 4px rgba(255,210,63,.14)}
+.pin{height:62px;min-height:62px;padding:0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:0 10px 0 22px;border-radius:16px;background:#FFD23F;color:#0C0D0F;font-weight:700;font-size:16px;text-decoration:none;transition:transform .2s,background .2s}
+.cta:hover{background:#FFDD66;color:#0C0D0F;transform:translateY(-2px)}
+.cta .arr{width:40px;height:40px;border-radius:12px;background:#0C0D0F;color:#FFD23F;display:grid;place-items:center;transition:transform .2s}
+.cta:hover .arr{transform:translateX(3px)}
+.ghost{border:0;background:transparent;color:#FFD23F;font-weight:600;font-size:13px;cursor:pointer;min-height:40px;padding:0 4px}
+.marq{display:flex;gap:40px;white-space:nowrap;animation:marq 28s linear infinite;width:max-content}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+</helmet>
+<div class="dots" style="min-height: 920px; display: flex; flex-direction: column; font-family: 'Inter', system-ui, sans-serif; color: #F4F4F2; overflow: hidden;">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 22px clamp(18px, 4vw, 48px);">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span style="width: 38px; height: 38px; border-radius: 12px; background: #FFD23F; color: #0C0D0F; display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px;">E</span>
+      <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em;">elevasi<span style="color: #FFD23F;">.</span></span>
+    </div>
+    <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9BA1AA;">
+      <span class="pulse" style="width: 8px; height: 8px; border-radius: 50%; background: #4ADE80;"></span>
+      Portal Klien &amp; Investor
+    </span>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 40px clamp(24px, 5vw, 80px); padding: clamp(12px, 3vw, 40px) clamp(18px, 4vw, 48px) 48px; max-width: 1360px; width: 100%; margin: 0 auto; box-sizing: border-box;">
+    <section style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 26px;">
+      <span style="align-self: flex-start; padding: 7px 12px; border-radius: 999px; border: 1px solid #2A2E35; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA; letter-spacing: 0.06em;">DESIGN · BUILD · REPORT</span>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(52px, 7.4vw, 112px); line-height: 0.9; letter-spacing: -0.045em;">Bangun.<br>Pantau.<br><span style="color: #FFD23F;">Tenang.</span></h1>
+      <p style="margin: 0; max-width: 460px; font-size: 17px; line-height: 1.6; color: #B4B9C1;">Satu portal untuk mengikuti proyek Anda hari demi hari — laporan lapangan, foto, belanja, sampai perkembangan investasi.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <span style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #15171B; border: 1px solid #24272E; font-size: 13px; color: #C9CDD3;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #FFD23F;"></span>Laporan harian dari PM</span>
+        <span style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #15171B; border: 1px solid #24272E; font-size: 13px; color: #C9CDD3;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #7DD3FC;"></span>Foto &amp; video lapangan</span>
+        <span style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #15171B; border: 1px solid #24272E; font-size: 13px; color: #C9CDD3;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #4ADE80;"></span>Imbal hasil investor</span>
+      </div>
+    </section>
+
+    <section style="flex: 1 1 420px; min-width: 0; display: flex; justify-content: center;">
+      <div style="width: 100%; max-width: 460px; background: #121418; border: 1px solid #24272E; border-radius: 28px; padding: clamp(20px, 3vw, 32px); box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 40px 100px -40px rgba(0,0,0,0.8);">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.03em;">Masuk</h2>
+          <span style="font-size: 14px; color: #9BA1AA;">Pilih cara Anda mengakses portal.</span>
+        </div>
+
+        <div role="group" aria-label="Jenis akses" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="{{clsK}}" onClick="{{pickK}}" aria-pressed="{{isKlien}}">
+            <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5"></path></svg></span>
+            <span style="font-weight: 700; font-size: 15px;">Klien</span>
+            <span style="font-size: 12px; color: #9BA1AA; line-height: 1.4;">PIN proyek atau kawasan</span>
+          </button>
+          <button type="button" class="{{clsI}}" onClick="{{pickI}}" aria-pressed="{{isInvestor}}">
+            <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg></span>
+            <span style="font-weight: 700; font-size: 15px;">Investor</span>
+            <span style="font-size: 12px; color: #9BA1AA; line-height: 1.4;">Email dan password</span>
+          </button>
+        </div>
+
+        <sc-if value="{{isKlien}}" hint-placeholder-val="{{ true }}">
+          <form style="display: flex; flex-direction: column; gap: 18px; margin: 0;">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <label for="pin1" style="font-size: 13px; font-weight: 600; color: #C9CDD3;">PIN 6 digit</label>
+              <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;">
+                <input id="pin1" class="field pin" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+                <input class="field pin" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+                <input class="field pin" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+                <input class="field pin" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+                <input class="field pin" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+                <input class="field pin" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <label for="pengawas" style="font-size: 13px; font-weight: 600; color: #C9CDD3;">Nama yang mengawasi</label>
+              <input id="pengawas" class="field" placeholder="Tulis nama Anda">
+              <span style="font-size: 12px; color: #9BA1AA;">Dicatat di riwayat akses proyek.</span>
+            </div>
+            <a href="KlienDashboard.dc.html" class="cta">Masuk ke proyek
+              <span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+            </a>
+            <p style="margin: 0; font-size: 12px; line-height: 1.55; color: #9BA1AA;">PIN dibagikan oleh staf Elevasi, berlaku per proyek atau per kawasan.</p>
+          </form>
+        </sc-if>
+
+        <sc-if value="{{isInvestor}}" hint-placeholder-val="{{ false }}">
+          <form style="display: flex; flex-direction: column; gap: 18px; margin: 0;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <label for="email" style="font-size: 13px; font-weight: 600; color: #C9CDD3;">Email</label>
+              <input id="email" class="field" type="email" placeholder="nama@email.com">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label for="pw" style="font-size: 13px; font-weight: 600; color: #C9CDD3;">Password</label>
+                <button type="button" class="ghost" onClick="{{togglePw}}">{{pwLabel}}</button>
+              </div>
+              <input id="pw" class="field" type="{{pwType}}" placeholder="••••••••">
+            </div>
+            <a href="InvestorBeranda.dc.html" class="cta">Masuk sebagai investor
+              <span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+            </a>
+            <p style="margin: 0; font-size: 12px; line-height: 1.55; color: #9BA1AA;">Akun investor dibuat oleh staf Elevasi. Lupa password? Hubungi tim Elevasi.</p>
+          </form>
+        </sc-if>
+      </div>
+    </section>
+  </div>
+
+  <div aria-hidden="true" style="background: #FFD23F; color: #0C0D0F; padding: 14px 0; overflow: hidden; transform: rotate(-1.2deg); margin: 0 -20px 26px;">
+    <div class="marq" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.01em;">
+      <span>PONDASI ✦</span><span>STRUKTUR ✦</span><span>ATAP ✦</span><span>MEP ✦</span><span>FINISHING ✦</span><span>SERAH TERIMA ✦</span>
+      <span>PONDASI ✦</span><span>STRUKTUR ✦</span><span>ATAP ✦</span><span>MEP ✦</span><span>FINISHING ✦</span><span>SERAH TERIMA ✦</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"defaultMode":{"editor":"enum","options":["klien","investor"],"default":"klien"},"$preview":{"width":1440,"height":920}}'>
+class Component extends DCLogic {
+  state = { mode: null, showPw: false };
+  renderVals() {
+    const mode = this.state.mode || this.props.defaultMode || 'klien';
+    return {
+      isKlien: mode === 'klien',
+      isInvestor: mode === 'investor',
+      clsK: 'mode' + (mode === 'klien' ? ' mode-on' : ''),
+      clsI: 'mode' + (mode === 'investor' ? ' mode-on' : ''),
+      pickK: () => this.setState({ mode: 'klien' }),
+      pickI: () => this.setState({ mode: 'investor' }),
+      pwType: this.state.showPw ? 'text' : 'password',
+      pwLabel: this.state.showPw ? 'Sembunyikan' : 'Tampilkan',
+      togglePw: () => this.setState({ showPw: !this.state.showPw })
+    };
+  }
+}
+</script>
+</body>
+</html>

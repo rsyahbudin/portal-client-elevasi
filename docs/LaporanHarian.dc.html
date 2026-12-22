@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Harian — Rumah Tinggal Cipete</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0D0F}
+a{color:#FFD23F}a:hover{color:#FFE27A}
+button{font:inherit}
+.navi{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#C9CDD3;text-decoration:none;font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.navi:hover{background:#1A1D22;color:#FFFFFF}
+.navi-on{background:#FFD23F;color:#0C0D0F;font-weight:700}
+.navi-on:hover{background:#FFD23F;color:#0C0D0F}
+.ibtn{width:44px;height:44px;border-radius:12px;border:1px solid #2A2E35;background:#15171B;color:#C9CDD3;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+.ibtn:hover{border-color:#FFD23F;color:#FFD23F}
+.mob-only{display:none}
+@media (max-width: 860px){.side-hide{display:none !important}.mob-only{display:grid}.side{border-right:0 !important;border-bottom:1px solid #24272E}}
+.ptab{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none;color:#9BA1AA;font-weight:600;font-size:14px;white-space:nowrap;transition:all .2s}
+.ptab:hover{color:#FFFFFF;background:#1A1D22}
+.ptab-on{background:#F4F4F2;color:#0C0D0F}
+.ptab-on:hover{background:#F4F4F2;color:#0C0D0F}
+.mon{flex:1 0 132px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px;border-radius:16px;border:1.5px solid #24272E;background:#15171B;color:#F4F4F2;cursor:pointer;text-align:left;transition:all .2s}
+.mon:hover{border-color:#5A606B}
+.mon-on{border-color:#FFD23F;background:#1C1A10}
+.mon-on:hover{border-color:#FFD23F}
+.entry{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;padding:20px 22px;border-radius:20px;background:#15171B;border:1px solid #24272E;text-decoration:none;color:#F4F4F2;transition:all .2s}
+.entry:hover{border-color:#FFD23F;background:#181A1F;color:#F4F4F2;transform:translateX(4px)}
+.entry:hover .go{background:#FFD23F;color:#0C0D0F}
+.go{transition:all .2s}
+.node{transition:transform .2s}
+.trow:hover .node{transform:scale(1.25)}
+.pg{min-width:44px;height:44px;border-radius:12px;border:1px solid #2A2E35;background:#15171B;color:#C9CDD3;font-weight:700;cursor:pointer;font-family:'JetBrains Mono',monospace}
+.pg:hover{border-color:#FFD23F}
+.pg-on{background:#FFD23F;color:#0C0D0F;border-color:#FFD23F}
+.cell{position:relative;aspect-ratio:1.2/1;min-height:44px;border-radius:12px;border:1.5px solid transparent;padding:6px 7px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;cursor:pointer;text-align:left;transition:transform .15s,border-color .15s,box-shadow .15s}
+.cell:hover:not(:disabled){transform:scale(1.07);z-index:1;box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
+.cell:disabled{cursor:default}
+.cell-on{border-color:#F4F4F2;box-shadow:0 0 0 3px rgba(244,244,242,.18)}
+.cell-today{border:1.5px dashed #FFD23F}
+.cnum{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+.ccrew{font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.85}
+.kdot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#FB923C;box-shadow:0 0 0 2px #0C0D0F}
+.mnav{width:44px;height:44px;border-radius:12px;border:1px solid #2A2E35;background:#0C0D0F;color:#F4F4F2;display:grid;place-items:center;cursor:pointer}
+.mnav:hover:not(:disabled){border-color:#FFD23F;color:#FFD23F}
+.mnav:disabled{opacity:.3;cursor:not-allowed}
+.lrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:56px;padding:10px 14px;border-radius:14px;text-decoration:none;color:#F4F4F2;transition:background .15s}
+.lrow:hover{background:#1A1D22;color:#F4F4F2}
+.lrow:hover .go{background:#FFD23F;color:#0C0D0F}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 8px 0 18px;border-radius:14px;background:#FFD23F;color:#0C0D0F;font-weight:700;text-decoration:none;transition:transform .2s}
+.cta:hover{transform:translateY(-2px);color:#0C0D0F}
+.swap{animation:swap .3s ease-out}
+@keyframes swap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 1400px; background: #0C0D0F; color: #F4F4F2; font-family: 'Inter', system-ui, sans-serif;">
+
+  <aside class="side" style="flex: 1 1 248px; max-width: 100%; box-sizing: border-box; background: #111316; border-right: 1px solid #24272E; padding: 22px 16px; display: flex; flex-direction: column; gap: 26px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <a href="KlienDashboard.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #F4F4F2;">
+        <span style="width: 38px; height: 38px; border-radius: 12px; background: #FFD23F; color: #0C0D0F; display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px;">E</span>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.02em;">elevasi<span style="color: #FFD23F;">.</span></span>
+      </a>
+      <a href="KlienDashboard.dc.html" class="ibtn mob-only" aria-label="Kembali ke Proyek Saya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg></a>
+    </div>
+    <div class="side-hide" style="padding: 14px; border-radius: 16px; background: #1A1D22; border: 1px solid #2A2E35; display: flex; flex-direction: column; gap: 4px;">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #9BA1AA;">PIN KAWASAN</span>
+      <span style="font-weight: 700; font-size: 16px;">Bukit Hijau</span>
+      <span style="font-size: 12px; color: #9BA1AA;">4 proyek terhubung</span>
+    </div>
+    <nav class="side-hide" aria-label="Navigasi" style="display: flex; flex-direction: column; gap: 4px;">
+      <a href="KlienDashboard.dc.html" class="navi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>Proyek Saya</a>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #7C828C; padding: 18px 12px 6px;">PROYEK</span>
+      <a href="LaporanHarian.dc.html" class="navi navi-on" aria-current="page"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0C0D0F;"></span><span style="flex: 1;">Rumah Cipete</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px;">62%</span></a>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFD23F;"></span><span style="flex: 1;">ME Ruko Cipete</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">58%</span></a>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFD23F;"></span><span style="flex: 1;">Dapur Kemang</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">40%</span></a>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4ADE80;"></span><span style="flex: 1;">Fasad Asoka</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">100%</span></a>
+    </nav>
+    <div class="side-hide" style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid #24272E;">
+      <span style="width: 38px; height: 38px; border-radius: 50%; background: #2A2E35; display: grid; place-items: center; font-weight: 700; font-size: 13px;">BS</span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-size: 14px; font-weight: 600;">Budi Santoso</span><span style="font-size: 12px; color: #9BA1AA;">Pengawas</span></span>
+      <a href="Login.dc.html" class="ibtn" aria-label="Keluar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg></a>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(20px, 4vw, 44px); display: flex; flex-direction: column; gap: 26px;">
+    <section style="display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 22px; border-radius: 26px; background: #15171B; border: 1px solid #24272E;">
+      <div style="width: 92px; height: 92px; flex: none; border-radius: 50%; background: conic-gradient(#FFD23F 223deg, #24272E 0); display: grid; place-items: center;">
+        <div style="width: 72px; height: 72px; border-radius: 50%; background: #15171B; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 19px;">62%</div>
+      </div>
+      <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-size: 13px; color: #9BA1AA;"><a href="KlienDashboard.dc.html" style="text-decoration: none;">Proyek Saya</a> / Bukit Hijau A-12</span>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(30px, 3.6vw, 46px); line-height: 1; letter-spacing: -0.04em;">Rumah Tinggal Cipete</h1>
+        <span style="font-size: 14px; color: #C9CDD3;">Tahap 4 dari 6 · <strong style="color: #FFD23F;">Struktur atap</strong></span>
+      </div>
+      <nav aria-label="Bagian proyek" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #0C0D0F; border: 1px solid #24272E; overflow-x: auto; max-width: 100%;">
+        <a href="LaporanHarian.dc.html" class="ptab ptab-on" aria-current="page">Laporan Harian</a>
+        <a href="Dokumentasi.dc.html" class="ptab">Dokumentasi</a>
+        <a href="Belanja.dc.html" class="ptab">Belanja</a>
+      </nav>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch;">
+      <section aria-label="Kalender laporan" style="flex: 999 1 500px; min-width: 0; border-radius: 26px; background: #15171B; border: 1px solid #24272E; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="mnav" onClick="{{prevMonth}}" disabled="{{isFirst}}" aria-label="Bulan sebelumnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+            <h2 style="margin: 0; min-width: 190px; text-align: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.03em;">{{monthLabel}}</h2>
+            <button type="button" class="mnav" onClick="{{nextMonth}}" disabled="{{isLast}}" aria-label="Bulan berikutnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; color: #C9CDD3;">
+            <span style="display: flex; align-items: center; gap: 4px;">Tenaga kerja
+              <span style="width: 14px; height: 14px; border-radius: 4px; background: #3A3417;"></span><span style="width: 14px; height: 14px; border-radius: 4px; background: #6B5A1C;"></span><span style="width: 14px; height: 14px; border-radius: 4px; background: #B8951F;"></span><span style="width: 14px; height: 14px; border-radius: 4px; background: #FFD23F;"></span>
+            </span>
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FB923C;"></span>Ada kendala</span>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9BA1AA; text-align: center; letter-spacing: 0.06em;">
+          <span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span><span>MIN</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;">
+          <sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+            <sc-if value="{{c.blank}}" hint-placeholder-val="{{ false }}">
+              <span aria-hidden="true"></span>
+            </sc-if>
+            <sc-if value="{{c.day}}" hint-placeholder-val="{{ true }}">
+              <button type="button" class="{{c.cls}}" onClick="{{c.pick}}" disabled="{{c.off}}" aria-pressed="{{c.on}}" aria-label="{{c.aria}}" style="background: {{c.bg}}; color: {{c.fg}};">
+                <span class="cnum">{{c.n}}</span>
+                <span class="ccrew">{{c.crewLabel}}</span>
+                <sc-if value="{{c.kendala}}" hint-placeholder-val="{{ false }}"><span class="kdot"></span></sc-if>
+              </button>
+            </sc-if>
+          </sc-for>
+        </div>
+      </section>
+
+      <aside class="swap" aria-live="polite" style="flex: 1 1 300px; min-width: 0; border-radius: 26px; background: #15171B; border: 1px solid #24272E; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+        <sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; align-items: flex-end; gap: 12px;">
+            <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 76px; line-height: 0.8; letter-spacing: -0.06em; color: #FFD23F;">{{sel.dd}}</span>
+            <span style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 4px;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #9BA1AA;">{{sel.dow}}</span><span style="font-weight: 700;">{{monthLabel}}</span></span>
+          </div>
+          <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.15; letter-spacing: -0.02em;">{{sel.title}}</span>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #9BA1AA;">{{sel.summary}}</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <span style="padding: 7px 10px; border-radius: 10px; background: #0C0D0F; border: 1px solid #24272E; font-size: 12px; color: #C9CDD3;">{{sel.weather}}</span>
+            <span style="padding: 7px 10px; border-radius: 10px; background: #0C0D0F; border: 1px solid #24272E; font-size: 12px; color: #C9CDD3; font-family: 'JetBrains Mono', monospace;">{{sel.crew}} orang</span>
+            <span style="padding: 7px 10px; border-radius: 10px; background: #0C0D0F; border: 1px solid #24272E; font-size: 12px; color: #C9CDD3;">{{sel.media}}</span>
+          </div>
+          <sc-if value="{{sel.kendala}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #1E160C; border: 1px solid #7A4A16; font-size: 13px; line-height: 1.5; color: #E5D3B8;">
+              <span style="width: 8px; height: 8px; flex: none; margin-top: 6px; border-radius: 50%; background: #FB923C;"></span>{{sel.kendalaText}}
+            </div>
+          </sc-if>
+          <a href="LaporanDetail.dc.html" class="cta" style="margin-top: auto;">Buka laporan lengkap
+            <span style="width: 38px; height: 38px; border-radius: 10px; background: #0C0D0F; color: #FFD23F; display: grid; place-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+          </a>
+        </sc-if>
+        <sc-if value="{{noSel}}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 15px; color: #9BA1AA; line-height: 1.55;">Pilih tanggal yang berwarna di kalender untuk melihat ringkasan laporannya.</span>
+        </sc-if>
+      </aside>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 8px 8px; border-radius: 24px; background: #111316; border: 1px solid #24272E;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 14px 8px;">
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.02em;">Semua laporan · {{monthLabel}}</h2>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">{{countLabel}}</span>
+      </div>
+      <sc-for list="{{list}}" as="r" hint-placeholder-count="7">
+        <a href="LaporanDetail.dc.html" class="lrow">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; width: 92px; flex: none;">{{r.dd}} · {{r.dowShort}}</span>
+          <span style="flex: 999 1 240px; min-width: 0; font-weight: 600;">{{r.title}}</span>
+          <sc-if value="{{r.kendala}}" hint-placeholder-val="{{ false }}"><span style="padding: 3px 8px; border-radius: 999px; background: #FB923C; color: #0C0D0F; font-size: 11px; font-weight: 700;">KENDALA</span></sc-if>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">{{r.crew}} org</span>
+          <span class="go" style="width: 36px; height: 36px; border-radius: 10px; background: #23262C; display: grid; place-items: center; transition: all .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </a>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  state = { month: 'des', sel: 8 };
+  renderVals() {
+    const DOW = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
+    const DOWS = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+    const months = { nov: { label: 'November 2026', y: 2026, m: 10, days: 30 }, des: { label: 'Desember 2026', y: 2026, m: 11, days: 31 } };
+    const detail = {
+      des: {
+        1: ['Pengiriman bata ringan lantai 2', 'Material bata ringan 12 m³ diterima dan ditata di area kerja.', 'Cerah', 12, '4 foto'],
+        2: ['Pasangan bata ringan lantai 2', 'Progres pasangan bata 60%. Kolom praktis mulai dibesi.', 'Berawan', 13, '6 foto · 1 video'],
+        3: ['Pasangan bata lantai 2 selesai', 'Dinding bata ringan lantai 2 tuntas. Kolom praktis pintu dan jendela dikerjakan.', 'Cerah', 14, '7 foto'],
+        4: ['Kolom praktis dan ring balok', 'Pembesian kolom praktis selesai, ring balok mulai dibesi.', 'Cerah', 11, '5 foto'],
+        5: ['Pembesian dan bekisting ring balok', 'Bekisting terpasang penuh. Pengecekan pembesian bersama PM.', 'Hujan sore', 12, '5 foto', 'Hujan sore menghentikan pekerjaan sekitar 2 jam.'],
+        7: ['Pengecoran ring balok lantai 2', 'Ring balok sisi timur dan selatan selesai dicor. Perawatan beton dengan karung basah.', 'Berawan', 15, '9 foto · 1 video'],
+        8: ['Pemasangan rangka atap baja ringan', 'Rangka kuda-kuda sisi utara terpasang 80%. Reng dipasang mulai besok pagi.', 'Cerah', 13, '6 foto · 2 video', 'Hujan sore menghentikan pekerjaan atap 1 jam; sekrup roofing datang terlambat.']
+      }
+    };
+    const pool = ['Pengecoran plat lantai 2', 'Pembesian balok lantai 2', 'Pemasangan bekisting plat', 'Perawatan beton dan pembersihan area', 'Pelepasan bekisting kolom'];
+    const key = this.state.month;
+    const M = months[key];
+    const reportOf = d => {
+      const dow = new Date(M.y, M.m, d).getDay();
+      if (dow === 0) return null;
+      if (key === 'des') {
+        const r = detail.des[d];
+        return r ? { title: r[0], summary: r[1], weather: r[2], crew: r[3], media: r[4], kendalaText: r[5] || '', dow } : null;
+      }
+      const crew = 9 + ((d * 5) % 7);
+      const k = d % 6 === 0;
+      return { title: pool[d % pool.length], summary: 'Pekerjaan struktur lantai 2 berjalan sesuai jadwal mingguan.', weather: d % 4 === 0 ? 'Hujan ringan' : 'Cerah', crew, media: (3 + d % 5) + ' foto', kendalaText: k ? 'Hujan menunda pekerjaan pengecoran.' : '', dow };
+    };
+    const shade = c => c <= 10 ? ['#3A3417', '#F4F4F2'] : c <= 12 ? ['#6B5A1C', '#F4F4F2'] : c <= 14 ? ['#B8951F', '#0C0D0F'] : ['#FFD23F', '#0C0D0F'];
+    const first = new Date(M.y, M.m, 1).getDay();
+    const offset = (first + 6) % 7;
+    const sel = this.state.sel;
+    const cells = [];
+    for (let i = 0; i < offset; i++) cells.push({ blank: true, day: false });
+    const list = [];
+    let selR = null;
+    for (let d = 1; d <= M.days; d++) {
+      const r = reportOf(d);
+      const today = key === 'des' && d === 10;
+      const on = !!r && d === sel;
+      if (on) selR = r;
+      const [bg, fg] = r ? shade(r.crew) : ['#0F1113', today ? '#FFD23F' : '#5A606B'];
+      cells.push({
+        blank: false, day: true, n: d, off: !r, on, kendala: !!(r && r.kendalaText),
+        bg, fg, crewLabel: r ? r.crew + ' org' : (today ? 'hari ini' : ''),
+        cls: 'cell' + (on ? ' cell-on' : '') + (today ? ' cell-today' : ''),
+        aria: d + ' ' + M.label + (r ? ', ' + r.crew + ' tenaga kerja' + (r.kendalaText ? ', ada kendala' : '') : ', tidak ada laporan'),
+        pick: () => this.setState({ sel: d })
+      });
+      if (r) list.push({ dd: String(d).padStart(2, '0'), dowShort: DOWS[r.dow], title: r.title, crew: r.crew, kendala: !!r.kendalaText });
+    }
+    list.reverse();
+    const go = k => () => this.setState({ month: k, sel: k === 'des' ? 8 : 28 });
+    return {
+      monthLabel: M.label,
+      isFirst: key === 'nov', isLast: key === 'des',
+      prevMonth: go('nov'), nextMonth: go('des'),
+      cells, list, countLabel: list.length + ' laporan',
+      hasSel: !!selR, noSel: !selR,
+      sel: selR ? { ...selR, dd: String(sel).padStart(2, '0'), dow: DOW[selR.dow], kendala: !!selR.kendalaText } : {}
+    };
+  }
+}
+</script>
+</body>
+</html>

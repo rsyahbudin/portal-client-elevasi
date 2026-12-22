@@ -25,7 +25,7 @@ export const CLIENT_SAFE_STAGES = [
 
 export type ClientSafeStage = (typeof CLIENT_SAFE_STAGES)[number];
 
-const STAGE_LABELS: Record<ClientSafeStage, string> = {
+export const STAGE_LABELS: Record<ClientSafeStage, string> = {
     survey: 'Survey',
     layout: 'Layout',
     desain_3d: 'Desain 3D',

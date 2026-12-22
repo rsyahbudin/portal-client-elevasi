@@ -1,14 +1,12 @@
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { PayoutStatus } from '@/types';
 
 const STYLE: Record<PayoutStatus, string> = {
-    requested:
-        'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
-    approved: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200',
-    paid: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
-    rejected: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200',
-    cancelled: 'bg-muted text-muted-foreground',
+    requested: 'bg-brand text-bg',
+    approved: 'bg-info text-bg',
+    paid: 'bg-success text-bg',
+    rejected: 'bg-danger text-bg',
+    cancelled: 'bg-[#3a3f47] text-ink',
 };
 
 export function PayoutStatusBadge({
@@ -19,8 +17,13 @@ export function PayoutStatusBadge({
     label: string;
 }) {
     return (
-        <Badge variant="outline" className={cn('border-0', STYLE[status])}>
+        <span
+            className={cn(
+                'inline-block rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap uppercase',
+                STYLE[status],
+            )}
+        >
             {label}
-        </Badge>
+        </span>
     );
 }

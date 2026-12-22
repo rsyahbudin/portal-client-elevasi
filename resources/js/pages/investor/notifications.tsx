@@ -1,8 +1,13 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { Bell, CheckCheck } from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { Bell } from 'lucide-react';
+import {
+    markAllRead,
+    NotificationIcon,
+    notificationTime,
+    openNotification,
+} from '@/components/el/notifications';
+import { EmptyState, ErpAlert } from '@/components/el/states';
 import { Paginator } from '@/components/paginator';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { NotificationRow } from '@/types';
 
@@ -15,155 +20,97 @@ interface Props {
     erpUnreachable: boolean;
 }
 
-function target(n: NotificationRow): string | null {
-    if (n.offer_id) {
-        return '/investor/penawaran';
-    }
-
-    if (n.investment_id) {
-        return `/investor/investasi/${n.investment_id}`;
-    }
-
-    return null;
-}
-
-function timeText(value: string | null): string {
-    if (!value) {
-        return '';
-    }
-
-    return new Intl.DateTimeFormat('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    }).format(new Date(value));
-}
-
 export default function InvestorNotifications({
     notifications,
     erpUnreachable,
 }: Props) {
-    const hasUnread = notifications.data.some((n) => !n.read_at);
-
-    const open = (n: NotificationRow) => {
-        const href = target(n);
-
-        if (!n.read_at) {
-            router.post(
-                `/investor/notifikasi/${n.id}/baca`,
-                {},
-                {
-                    preserveScroll: true,
-                    onSuccess: () => href && router.visit(href),
-                },
-            );
-        } else if (href) {
-            router.visit(href);
-        }
-    };
+    const unread = notifications.data.filter((n) => !n.read_at).length;
 
     return (
         <>
             <Head title="Notifikasi" />
-            <div className="flex flex-col gap-5 p-4 sm:p-6 lg:p-8">
-                <header className="flex flex-wrap items-end justify-between gap-3">
-                    <h1 className="font-serif text-3xl font-semibold tracking-tight">
+
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-2">
+                    <span className="font-mono text-xs tracking-[0.12em] text-brand">
+                        KOTAK MASUK
+                    </span>
+                    <h1 className="el-display text-[clamp(40px,5.4vw,72px)] leading-[0.92] tracking-[-0.045em]">
                         Notifikasi
                     </h1>
-                    {hasUnread && (
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                                router.post(
-                                    '/investor/notifikasi/baca-semua',
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            }
+                </div>
+                {unread > 0 && (
+                    <button
+                        type="button"
+                        className="el-btn el-btn-out"
+                        onClick={markAllRead}
+                    >
+                        Tandai semua dibaca
+                    </button>
+                )}
+            </div>
+
+            {erpUnreachable && <ErpAlert />}
+
+            {!erpUnreachable && notifications.data.length === 0 && (
+                <EmptyState icon={Bell} title="Belum ada notifikasi">
+                    Kabar penarikan dan penawaran baru akan muncul di sini.
+                </EmptyState>
+            )}
+
+            {notifications.data.length > 0 && (
+                <section className="flex flex-col gap-1 rounded-[26px] border border-line bg-side p-2">
+                    {notifications.data.map((n) => (
+                        <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => openNotification(n)}
+                            className={cn(
+                                'flex w-full items-start gap-3.5 rounded-[18px] p-4 text-left transition-colors hover:bg-surface-2',
+                                !n.read_at && 'bg-surface',
+                            )}
                         >
-                            <CheckCheck className="mr-1 size-4" /> Tandai semua
-                            dibaca
-                        </Button>
-                    )}
-                </header>
-
-                {erpUnreachable && (
-                    <Alert variant="destructive">
-                        <AlertTitle>Data tidak bisa dimuat</AlertTitle>
-                        <AlertDescription>
-                            Coba muat ulang halaman beberapa saat lagi.
-                        </AlertDescription>
-                    </Alert>
-                )}
-
-                {notifications.data.length === 0 && !erpUnreachable && (
-                    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
-                        <Bell className="size-10 text-muted-foreground/40" />
-                        <p className="font-medium">Belum ada notifikasi</p>
-                    </div>
-                )}
-
-                {notifications.data.length > 0 && (
-                    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                        {notifications.data.map((n) => (
-                            <button
-                                key={n.id}
-                                type="button"
-                                onClick={() => open(n)}
-                                className={cn(
-                                    'flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-secondary/60',
-                                    !n.read_at && 'bg-primary/5',
-                                )}
-                            >
+                            <NotificationIcon n={n} />
+                            <span className="flex min-w-0 flex-1 flex-col gap-1">
                                 <span
                                     className={cn(
-                                        'mt-1.5 size-2 shrink-0 rounded-full',
-                                        n.read_at
-                                            ? 'bg-transparent'
-                                            : 'bg-primary',
+                                        'text-[15px] leading-[1.35]',
+                                        n.read_at ? 'font-medium' : 'font-bold',
                                     )}
-                                    aria-hidden
-                                />
-                                <span className="min-w-0 flex-1">
-                                    <span className="block text-sm font-medium">
-                                        {n.title}
-                                    </span>
-                                    {n.body && (
-                                        <span className="mt-0.5 block text-sm text-muted-foreground">
-                                            {n.body}
-                                        </span>
-                                    )}
-                                    <span className="mt-1 block text-xs text-muted-foreground">
-                                        {timeText(n.created_at)}
-                                    </span>
+                                >
+                                    {n.title}
                                 </span>
-                            </button>
-                        ))}
-                    </div>
-                )}
+                                {n.body && (
+                                    <span className="text-sm leading-normal text-dim">
+                                        {n.body}
+                                    </span>
+                                )}
+                                <span className="font-mono text-xs text-faint">
+                                    {notificationTime(n.created_at)}
+                                </span>
+                            </span>
+                            {!n.read_at && (
+                                <span
+                                    className="mt-2 size-2 flex-none rounded-full bg-brand"
+                                    aria-label="Belum dibaca"
+                                />
+                            )}
+                        </button>
+                    ))}
+                </section>
+            )}
 
-                <Paginator
-                    currentPage={notifications.current_page}
-                    lastPage={notifications.last_page}
-                    onNavigate={(page) =>
-                        router.get(
-                            '/investor/notifikasi',
-                            { page },
-                            { preserveScroll: true },
-                        )
-                    }
-                />
-
-                <Link
-                    href="/investor"
-                    className="text-sm text-primary hover:underline"
-                >
-                    Kembali ke investasi
-                </Link>
-            </div>
+            <Paginator
+                currentPage={notifications.current_page}
+                lastPage={notifications.last_page}
+                onNavigate={(page) =>
+                    router.get(
+                        '/investor/notifikasi',
+                        { page },
+                        { preserveScroll: true },
+                    )
+                }
+            />
         </>
     );
 }

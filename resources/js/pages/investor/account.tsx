@@ -1,10 +1,5 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { Head, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 
 interface Investor {
@@ -36,140 +31,156 @@ export default function InvestorAccount({
         });
     };
 
+    const bank = investor
+        ? [
+              investor.bank_name,
+              investor.bank_account_number,
+              investor.bank_account_holder &&
+                  `a.n. ${investor.bank_account_holder}`,
+          ]
+              .filter(Boolean)
+              .join(' · ')
+        : '';
+
     return (
         <>
             <Head title="Akun" />
-            <div className="flex max-w-3xl flex-col gap-5 p-4 sm:p-6 lg:p-8">
-                <div>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        asChild
-                        className="mb-2 -ml-2 text-muted-foreground hover:text-foreground"
-                    >
-                        <Link href="/investor">
-                            <ArrowLeft className="mr-1.5 size-4" />
-                            Investasi
-                        </Link>
-                    </Button>
-                    <h1 className="font-serif text-3xl font-semibold tracking-tight">
-                        Akun
-                    </h1>
-                </div>
 
+            <div className="flex flex-col gap-2">
+                <span className="font-mono text-xs tracking-[0.12em] text-brand">
+                    PENGATURAN
+                </span>
+                <h1 className="el-display text-[clamp(40px,5.4vw,72px)] leading-[0.92] tracking-[-0.045em]">
+                    Akun &amp; password
+                </h1>
+            </div>
+
+            <div className="flex flex-wrap items-start gap-[18px]">
                 {investor && (
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-base">
-                                Data investor
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                                <Row label="Nama" value={investor.name} />
-                                <Row label="Email" value={investor.email} />
-                                <Row label="Telepon" value={investor.phone} />
-                                <Row
-                                    label="Rekening penerima"
-                                    value={[
-                                        investor.bank_name,
-                                        investor.bank_account_number,
-                                        investor.bank_account_holder &&
-                                            `a.n. ${investor.bank_account_holder}`,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' · ')}
-                                />
-                            </dl>
-                            <p className="mt-3 text-xs text-muted-foreground">
-                                Data salah? Hubungi tim Elevasi untuk
-                                mengubahnya.
-                            </p>
-                        </CardContent>
-                    </Card>
+                    <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-5 rounded-[26px] border border-line bg-surface p-[clamp(20px,3vw,26px)]">
+                        <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">
+                            Data investor
+                        </h2>
+                        <dl className="grid gap-px overflow-hidden rounded-[18px] bg-line">
+                            <Row label="Nama" value={investor.name} />
+                            <Row label="Email" value={investor.email} mono />
+                            <Row label="Telepon" value={investor.phone} mono />
+                            <Row
+                                label="Rekening penerima"
+                                value={bank || null}
+                            />
+                        </dl>
+                        <p className="text-[13px] text-dim">
+                            Data salah? Hubungi tim Elevasi untuk mengubahnya.
+                        </p>
+                    </section>
                 )}
 
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-base">
-                            Ganti password
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={submit} className="grid max-w-sm gap-4">
-                            <div className="grid gap-2">
-                                <Label htmlFor="current_password">
-                                    Password lama
-                                </Label>
-                                <Input
-                                    id="current_password"
-                                    type="password"
-                                    autoComplete="current-password"
-                                    value={data.current_password}
-                                    onChange={(e) =>
-                                        setData(
-                                            'current_password',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                                <InputError message={errors.current_password} />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">Password baru</Label>
-                                <Input
-                                    id="password"
-                                    type="password"
-                                    autoComplete="new-password"
-                                    value={data.password}
-                                    onChange={(e) =>
-                                        setData('password', e.target.value)
-                                    }
-                                />
-                                <InputError message={errors.password} />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Ulangi password baru
-                                </Label>
-                                <Input
-                                    id="password_confirmation"
-                                    type="password"
-                                    autoComplete="new-password"
-                                    value={data.password_confirmation}
-                                    onChange={(e) =>
-                                        setData(
-                                            'password_confirmation',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                            <Button
+                <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-5 rounded-[26px] border border-line bg-surface p-[clamp(20px,3vw,26px)]">
+                    <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">
+                        Ganti password
+                    </h2>
+                    <form onSubmit={submit} className="flex flex-col gap-4">
+                        <Field
+                            id="current_password"
+                            label="Password saat ini"
+                            autoComplete="current-password"
+                            value={data.current_password}
+                            onChange={(v) => setData('current_password', v)}
+                            error={errors.current_password}
+                        />
+                        <Field
+                            id="password"
+                            label="Password baru"
+                            autoComplete="new-password"
+                            value={data.password}
+                            onChange={(v) => setData('password', v)}
+                            error={errors.password}
+                        />
+                        <Field
+                            id="password_confirmation"
+                            label="Ulangi password baru"
+                            autoComplete="new-password"
+                            value={data.password_confirmation}
+                            onChange={(v) =>
+                                setData('password_confirmation', v)
+                            }
+                            error={errors.password_confirmation}
+                        />
+                        <div className="flex justify-end pt-1">
+                            <button
                                 type="submit"
-                                className="w-fit"
-                                disabled={
-                                    processing ||
-                                    !data.current_password ||
-                                    !data.password
-                                }
+                                className="el-btn el-btn-pri"
+                                disabled={processing}
                             >
                                 {processing && <Spinner />}
                                 Simpan password
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+                            </button>
+                        </div>
+                    </form>
+                </section>
             </div>
         </>
     );
 }
 
-function Row({ label, value }: { label: string; value: string | null }) {
+function Row({
+    label,
+    value,
+    mono,
+}: {
+    label: string;
+    value: string | null;
+    mono?: boolean;
+}) {
     return (
-        <div>
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="font-medium">{value || '—'}</dd>
+        <div className="flex flex-col gap-1 bg-bg p-4">
+            <dt className="text-xs text-dim">{label}</dt>
+            <dd
+                className={
+                    mono
+                        ? 'font-mono text-[15px] font-semibold break-all'
+                        : 'text-[15px] font-semibold break-words'
+                }
+            >
+                {value || '—'}
+            </dd>
+        </div>
+    );
+}
+
+function Field({
+    id,
+    label,
+    value,
+    onChange,
+    error,
+    autoComplete,
+}: {
+    id: string;
+    label: string;
+    value: string;
+    onChange: (v: string) => void;
+    error?: string;
+    autoComplete: string;
+}) {
+    return (
+        <div className="flex flex-col gap-2">
+            <label
+                htmlFor={id}
+                className="text-[13px] font-semibold text-ink-2"
+            >
+                {label}
+            </label>
+            <input
+                id={id}
+                type="password"
+                autoComplete={autoComplete}
+                className="el-field"
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+            />
+            <InputError message={error} />
         </div>
     );
 }

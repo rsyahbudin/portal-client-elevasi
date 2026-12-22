@@ -13,7 +13,7 @@ class DocumentationController extends Controller
     {
         $erp = new ErpApiClient;
 
-        $projectData = $erp->project($project);
+        $projectData = $erp->projectWithProgress($project);
         abort_if($projectData === null, 404);
 
         $mediaType = $request->query('media_type');

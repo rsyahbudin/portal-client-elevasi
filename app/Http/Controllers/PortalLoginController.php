@@ -107,7 +107,7 @@ class PortalLoginController extends Controller
             (new ErpApiClient)->send('post', '/investor/logout');
         }
 
-        $request->session()->forget(['portal.kind', 'portal.token', 'portal.scope', 'portal.label', 'portal.viewer_name']);
+        $request->session()->forget(['portal.kind', 'portal.token', 'portal.scope', 'portal.label', 'portal.viewer_name', 'portal.investor_unread', 'portal.investor_summary']);
         $request->session()->regenerate();
 
         return redirect()->route('login');

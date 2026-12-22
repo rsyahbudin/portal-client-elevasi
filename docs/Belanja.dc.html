@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Belanja — Rumah Tinggal Cipete</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0D0F}
+a{color:#FFD23F}a:hover{color:#FFE27A}
+button,input,select{font:inherit}
+.navi{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#C9CDD3;text-decoration:none;font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.navi:hover{background:#1A1D22;color:#FFFFFF}
+.navi-on{background:#FFD23F;color:#0C0D0F;font-weight:700}
+.navi-on:hover{background:#FFD23F;color:#0C0D0F}
+.ibtn{width:44px;height:44px;border-radius:12px;border:1px solid #2A2E35;background:#15171B;color:#C9CDD3;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+.ibtn:hover{border-color:#FFD23F;color:#FFD23F}
+.mob-only{display:none}
+@media (max-width: 860px){.side-hide{display:none !important}.mob-only{display:grid}.side{border-right:0 !important;border-bottom:1px solid #24272E}}
+.ptab{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none;color:#9BA1AA;font-weight:600;font-size:14px;white-space:nowrap;transition:all .2s}
+.ptab:hover{color:#FFFFFF;background:#1A1D22}
+.ptab-on{background:#F4F4F2;color:#0C0D0F}
+.ptab-on:hover{background:#F4F4F2;color:#0C0D0F}
+.field{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1.5px solid #2A2E35;border-radius:12px;background:#0C0D0F;color:#F4F4F2;font-size:14px;outline:none;color-scheme:dark}
+.field::placeholder{color:#7C828C}
+.field:focus{border-color:#FFD23F;box-shadow:0 0 0 4px rgba(255,210,63,.14)}
+.bar{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar .fill{width:100%;max-width:52px;border-radius:10px;background:#3A3F47;transition:background .2s,height .4s}
+.bar:hover .fill{background:#FFD23F}
+.bar .tip{position:absolute;bottom:calc(100% - 2px);left:50%;transform:translate(-50%,6px);opacity:0;pointer-events:none;background:#FFD23F;color:#0C0D0F;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;padding:6px 8px;border-radius:8px;white-space:nowrap;transition:all .2s}
+.bar:hover .tip{opacity:1;transform:translate(-50%,0)}
+.t{width:100%;min-width:1000px;border-collapse:separate;border-spacing:0;overflow:clip;background:#15171B;border:1px solid #24272E;border-radius:20px;font-size:14px;color:#F4F4F2}
+.t th,.t td{padding:14px;border-bottom:1px solid #22252B;text-align:left;vertical-align:middle}
+.t thead th{background:#111316;font-weight:600;font-size:12px;color:#9BA1AA;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#1A1D22}
+.sort{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:6px 0;font-weight:600;font-size:12px;color:#9BA1AA;cursor:pointer;min-height:32px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.sort:hover{color:#FFD23F}
+.proof{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:10px;border:1px solid #2A2E35;background:#0C0D0F;color:#F4F4F2;font-size:12px;font-weight:600;text-decoration:none}
+.proof:hover{border-color:#FFD23F;color:#FFD23F}
+.reset{min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid #2A2E35;background:transparent;color:#C9CDD3;font-weight:600;font-size:14px;cursor:pointer}
+.reset:hover{border-color:#FFD23F;color:#FFD23F}
+.catrow{display:flex;align-items:center;gap:10px;font-size:13px;border:0;background:transparent;color:#F4F4F2;padding:6px 0;cursor:pointer;width:100%;text-align:left;min-height:36px}
+.catrow:hover .cname{color:#FFD23F}
+.cseg{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#9BA1AA;font-weight:600;font-size:13px;cursor:pointer;transition:all .2s}
+.cseg:hover{color:#FFFFFF}
+.cseg-on{background:#FFD23F;color:#0C0D0F}
+.cseg-on:hover{color:#0C0D0F}
+.sbar{position:relative;flex:1;min-width:0;height:100%;border-radius:8px;transition:background .2s}
+.sbar:hover{background:rgba(255,210,63,.06)}
+.sbar .dot{position:absolute;left:50%;width:14px;height:14px;margin:0 0 -7px -7px;border-radius:50%;background:#0C0D0F;border:3px solid #FFD23F;box-sizing:border-box;transition:transform .2s}
+.sbar:hover .dot{transform:scale(1.4)}
+.sbar .tip{position:absolute;top:0;left:50%;transform:translate(-50%,6px);opacity:0;pointer-events:none;background:#FFD23F;color:#0C0D0F;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;padding:6px 8px;border-radius:8px;white-space:nowrap;transition:all .2s;z-index:2}
+.sbar:hover .tip{opacity:1;transform:translate(-50%,0)}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 1560px; background: #0C0D0F; color: #F4F4F2; font-family: 'Inter', system-ui, sans-serif;">
+
+  <aside class="side" style="flex: 1 1 248px; max-width: 100%; box-sizing: border-box; background: #111316; border-right: 1px solid #24272E; padding: 22px 16px; display: flex; flex-direction: column; gap: 26px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <a href="KlienDashboard.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #F4F4F2;">
+        <span style="width: 38px; height: 38px; border-radius: 12px; background: #FFD23F; color: #0C0D0F; display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px;">E</span>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.02em;">elevasi<span style="color: #FFD23F;">.</span></span>
+      </a>
+      <a href="KlienDashboard.dc.html" class="ibtn mob-only" aria-label="Kembali ke Proyek Saya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg></a>
+    </div>
+    <div class="side-hide" style="padding: 14px; border-radius: 16px; background: #1A1D22; border: 1px solid #2A2E35; display: flex; flex-direction: column; gap: 4px;">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #9BA1AA;">PIN KAWASAN</span>
+      <span style="font-weight: 700; font-size: 16px;">Bukit Hijau</span>
+      <span style="font-size: 12px; color: #9BA1AA;">4 proyek terhubung</span>
+    </div>
+    <nav class="side-hide" aria-label="Navigasi" style="display: flex; flex-direction: column; gap: 4px;">
+      <a href="KlienDashboard.dc.html" class="navi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>Proyek Saya</a>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #7C828C; padding: 18px 12px 6px;">PROYEK</span>
+      <a href="LaporanHarian.dc.html" class="navi navi-on" aria-current="page"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0C0D0F;"></span><span style="flex: 1;">Rumah Cipete</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px;">62%</span></a>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFD23F;"></span><span style="flex: 1;">ME Ruko Cipete</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">58%</span></a>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFD23F;"></span><span style="flex: 1;">Dapur Kemang</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">40%</span></a>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4ADE80;"></span><span style="flex: 1;">Fasad Asoka</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">100%</span></a>
+    </nav>
+    <div class="side-hide" style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid #24272E;">
+      <span style="width: 38px; height: 38px; border-radius: 50%; background: #2A2E35; display: grid; place-items: center; font-weight: 700; font-size: 13px;">BS</span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-size: 14px; font-weight: 600;">Budi Santoso</span><span style="font-size: 12px; color: #9BA1AA;">Pengawas</span></span>
+      <a href="Login.dc.html" class="ibtn" aria-label="Keluar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg></a>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(20px, 4vw, 44px); display: flex; flex-direction: column; gap: 22px;">
+    <section style="display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 22px; border-radius: 26px; background: #15171B; border: 1px solid #24272E;">
+      <div style="width: 92px; height: 92px; flex: none; border-radius: 50%; background: conic-gradient(#FFD23F 223deg, #24272E 0); display: grid; place-items: center;">
+        <div style="width: 72px; height: 72px; border-radius: 50%; background: #15171B; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 19px;">62%</div>
+      </div>
+      <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-size: 13px; color: #9BA1AA;"><a href="KlienDashboard.dc.html" style="text-decoration: none;">Proyek Saya</a> / Bukit Hijau A-12</span>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(30px, 3.6vw, 46px); line-height: 1; letter-spacing: -0.04em;">Rumah Tinggal Cipete</h1>
+        <span style="font-size: 14px; color: #C9CDD3;">Tahap 4 dari 6 · <strong style="color: #FFD23F;">Struktur atap</strong></span>
+      </div>
+      <nav aria-label="Bagian proyek" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #0C0D0F; border: 1px solid #24272E; overflow-x: auto; max-width: 100%;">
+        <a href="LaporanHarian.dc.html" class="ptab">Laporan Harian</a>
+        <a href="Dokumentasi.dc.html" class="ptab">Dokumentasi</a>
+        <a href="Belanja.dc.html" class="ptab ptab-on" aria-current="page">Belanja</a>
+      </nav>
+    </section>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px;">
+      <div style="border-radius: 24px; background: #FFD23F; color: #0C0D0F; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 180px; box-sizing: border-box;">
+        <span style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600;">Saldo dompet proyek
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h.01"></path></svg>
+        </span>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(34px, 3.4vw, 46px); line-height: 0.95; letter-spacing: -0.04em;">Rp 18,45 jt</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px;">Rp 18.450.000 · saat ini, tidak ikut saringan</span>
+        </div>
+      </div>
+      <div style="border-radius: 24px; background: #15171B; border: 1px solid #24272E; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 180px; box-sizing: border-box;">
+        <span style="font-size: 14px; color: #9BA1AA;">Total belanja tersaring</span>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: clamp(24px, 2.4vw, 32px);">{{totalLabel}}</span>
+          <span style="font-size: 13px; color: #9BA1AA;">{{rowCountLabel}}</span>
+        </div>
+      </div>
+      <div style="border-radius: 24px; background: #15171B; border: 1px solid #24272E; padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; min-height: 180px; box-sizing: border-box;">
+        <span style="font-size: 14px; color: #9BA1AA; padding-bottom: 4px;">Per kategori · klik untuk menyaring</span>
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="3">
+          <button type="button" class="catrow" onClick="{{c.pick}}" aria-pressed="{{c.on}}">
+            <span class="cname" style="width: 92px; flex: none; font-weight: {{c.weight}};">{{c.name}}</span>
+            <span style="flex: 1; height: 8px; border-radius: 4px; background: #24272E; overflow: hidden;"><span style="display: block; height: 100%; border-radius: 4px; background: {{c.col}}; width: {{c.w}};"></span></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C9CDD3; width: 38px; text-align: right;">{{c.pct}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-label="Saringan" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; padding: 18px; border-radius: 20px; background: #15171B; border: 1px solid #24272E;">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #9BA1AA;">Dari tanggal<input class="field" type="date" value="2026-12-01"></label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #9BA1AA;">Sampai tanggal<input class="field" type="date" value="2026-12-08"></label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #9BA1AA;">Kategori
+        <select class="field" value="{{cat}}" onChange="{{onCat}}">
+          <option value="all">Semua kategori</option>
+          <option value="Material">Material</option>
+          <option value="Operasional">Operasional</option>
+          <option value="Alat">Alat</option>
+        </select>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #9BA1AA;">Cari uraian / kategori<input class="field" type="search" placeholder="mis. semen" value="{{q}}" onChange="{{onQ}}"></label>
+      <button type="button" class="reset" onClick="{{reset}}">Hapus saringan</button>
+    </section>
+
+    <section style="padding: 22px 24px 18px; border-radius: 24px; background: #15171B; border: 1px solid #24272E; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em;">{{chartTitle}}</h2>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">{{chartSub}}</span>
+        </div>
+        <div role="group" aria-label="Jenis grafik" style="display: flex; gap: 4px; padding: 4px; border-radius: 13px; background: #0C0D0F; border: 1px solid #24272E;">
+          <button type="button" class="{{segSaldo}}" onClick="{{showSaldoFn}}" aria-pressed="{{showSaldo}}">Sisa saldo</button>
+          <button type="button" class="{{segBars}}" onClick="{{showBarsFn}}" aria-pressed="{{showBars}}">Belanja harian</button>
+        </div>
+      </div>
+
+      <sc-if value="{{showSaldo}}" hint-placeholder-val="{{ true }}">
+        <div role="img" aria-label="Grafik sisa saldo dompet dari Rp 40,37 juta menjadi Rp 18,45 juta selama 1 sampai 8 Desember 2026" style="position: relative; height: 220px;">
+          <svg viewBox="0 0 900 220" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%;">
+            <g stroke="#22252B" stroke-width="1" vector-effect="non-scaling-stroke">
+              <line x1="0" y1="20" x2="900" y2="20" vector-effect="non-scaling-stroke"></line><line x1="0" y1="80" x2="900" y2="80" vector-effect="non-scaling-stroke"></line><line x1="0" y1="140" x2="900" y2="140" vector-effect="non-scaling-stroke"></line><line x1="0" y1="200" x2="900" y2="200" vector-effect="non-scaling-stroke"></line>
+            </g>
+            <polygon points="{{areaPts}}" fill="#FFD23F" fill-opacity="0.12"></polygon>
+            <polyline points="{{linePts}}" fill="none" stroke="#FFD23F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
+          </svg>
+          <div style="position: absolute; inset: 0; display: flex;">
+            <sc-for list="{{saldoDays}}" as="d" hint-placeholder-count="9">
+              <div class="sbar">
+                <span class="tip">{{d.tip}}</span>
+                <span class="dot" style="bottom: {{d.b}};"></span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; border-top: 1px solid #24272E; padding-top: 10px;">
+          <sc-for list="{{saldoDays}}" as="d" hint-placeholder-count="9">
+            <span style="flex: 1; min-width: 0; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">{{d.label}}</span>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showBars}}" hint-placeholder-val="{{ false }}">
+        <div role="img" aria-label="Grafik belanja harian 1 sampai 8 Desember 2026" style="display: flex; gap: clamp(6px, 1.4vw, 16px); height: 200px; padding-top: 34px;">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="8">
+            <div class="bar">
+              <span class="tip">{{d.tip}}</span>
+              <span class="fill" style="height: {{d.h}};"></span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: clamp(6px, 1.4vw, 16px); border-top: 1px solid #24272E; padding-top: 10px;">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="8">
+            <span style="flex: 1; min-width: 0; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">{{d.label}}</span>
+          </sc-for>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px;">
+      <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em;">Rincian belanja</h2>
+      <div style="overflow-x: auto; border-radius: 20px;">
+        <table class="t">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 10%;"><button type="button" class="sort" onClick="{{sortDate}}">TANGGAL <span aria-hidden="true">{{arrDate}}</span></button></th>
+              <th scope="col" style="width: 12%;"><button type="button" class="sort" onClick="{{sortCat}}">KATEGORI <span aria-hidden="true">{{arrCat}}</span></button></th>
+              <th scope="col" style="width: 21%;">URAIAN</th>
+              <th scope="col" style="width: 6%; text-align: right;">QTY</th>
+              <th scope="col" style="width: 8%;">SATUAN</th>
+              <th scope="col" style="width: 12%; text-align: right;">HARGA SATUAN</th>
+              <th scope="col" style="width: 12%; text-align: right;"><button type="button" class="sort" onClick="{{sortAmt}}">JUMLAH <span aria-hidden="true">{{arrAmt}}</span></button></th>
+              <th scope="col" style="width: 12%; text-align: right;">SISA SALDO</th>
+              <th scope="col" style="width: 7%;">BUKTI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+              <tr>
+                <td style="font-family: 'JetBrains Mono', monospace; font-size: 13px; white-space: nowrap;">{{r.dateLabel}}</td>
+                <td><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{r.col}};"></span>{{r.cat}}</span></td>
+                <td style="font-weight: 500;">{{r.desc}}</td>
+                <td style="text-align: right; font-family: 'JetBrains Mono', monospace;">{{r.qty}}</td>
+                <td style="color: #9BA1AA;">{{r.unit}}</td>
+                <td style="text-align: right; font-family: 'JetBrains Mono', monospace; white-space: nowrap; color: #C9CDD3;">{{r.priceLabel}}</td>
+                <td style="text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 700; white-space: nowrap;">{{r.amtLabel}}</td>
+                <td style="text-align: right; font-family: 'JetBrains Mono', monospace; color: #9BA1AA; white-space: nowrap;">{{r.balLabel}}</td>
+                <td><a href="#" class="proof" aria-label="{{r.proofAria}}">Lihat ↗</a></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 28px; text-align: center; color: #9BA1AA; border: 1.5px dashed #2A2E35; border-radius: 18px;">Tidak ada belanja yang cocok dengan saringan.</div>
+      </sc-if>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  state = { cat: 'all', q: '', sortKey: 'date', dir: -1, chart: 'saldo' };
+  renderVals() {
+    const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+    const base = [
+      { d: 1, cat: 'Material', desc: 'Semen PCC 50 kg', qty: 40, unit: 'sak', price: 68000 },
+      { d: 2, cat: 'Material', desc: 'Besi beton ulir 10 mm', qty: 60, unit: 'batang', price: 92000 },
+      { d: 3, cat: 'Material', desc: 'Bata ringan 10 cm', qty: 12, unit: 'm³', price: 720000 },
+      { d: 3, cat: 'Operasional', desc: 'Sewa scaffolding', qty: 1, unit: 'minggu', price: 850000 },
+      { d: 5, cat: 'Material', desc: 'Kawat bendrat', qty: 10, unit: 'kg', price: 28000 },
+      { d: 5, cat: 'Material', desc: 'Multiplek bekisting 12 mm', qty: 20, unit: 'lembar', price: 145000 },
+      { d: 6, cat: 'Alat', desc: 'Mata gerinda potong', qty: 15, unit: 'pcs', price: 12000 },
+      { d: 8, cat: 'Material', desc: 'Sekrup roofing', qty: 6, unit: 'box', price: 95000 },
+      { d: 8, cat: 'Operasional', desc: 'Konsumsi tukang', qty: 1, unit: 'hari', price: 260000 }
+    ];
+    let bal = 40370000;
+    const all = base.map((r, i) => { const amt = r.qty * r.price; bal -= amt; return { ...r, i, amt, bal }; });
+    const colors = { Material: '#FFD23F', Operasional: '#7DD3FC', Alat: '#F4F4F2' };
+    const { cat, q, sortKey, dir } = this.state;
+    const ql = q.trim().toLowerCase();
+    let rows = all.filter(r => (cat === 'all' || r.cat === cat) && (!ql || r.desc.toLowerCase().includes(ql) || r.cat.toLowerCase().includes(ql)));
+    const total = rows.reduce((s, r) => s + r.amt, 0);
+    const grand = all.reduce((s, r) => s + r.amt, 0);
+    const perDay = Array.from({ length: 8 }, (_, k) => rows.filter(r => r.d === k + 1).reduce((s, r) => s + r.amt, 0));
+    const max = Math.max(1, ...perDay);
+    const cmp = { date: (a, b) => a.d - b.d || a.i - b.i, cat: (a, b) => a.cat.localeCompare(b.cat) || a.i - b.i, amt: (a, b) => a.amt - b.amt };
+    rows = rows.slice().sort((a, b) => cmp[sortKey](a, b) * dir);
+    const setSort = k => () => this.setState({ sortKey: k, dir: sortKey === k ? -dir : -1 });
+    const arr = k => sortKey === k ? (dir === 1 ? '↑' : '↓') : '↕';
+    const series = [40370000];
+    for (let d = 1; d <= 8; d++) series.push(series[d - 1] - all.filter(r => r.d === d).reduce((s2, r) => s2 + r.amt, 0));
+    const lo = 15000000, hi = 42000000, n = series.length;
+    const yOf = v => 200 - (v - lo) / (hi - lo) * 180;
+    const xOf = i => (i + 0.5) / n * 900;
+    const pts = series.map((v, i) => xOf(i).toFixed(1) + ',' + yOf(v).toFixed(1));
+    const jt = v => 'Rp ' + (v / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' jt';
+    const chart = this.state.chart;
+    return {
+      linePts: pts.join(' '),
+      areaPts: xOf(0).toFixed(1) + ',200 ' + pts.join(' ') + ' ' + xOf(n - 1).toFixed(1) + ',200',
+      saldoDays: series.map((v, i) => ({ label: i === 0 ? 'Awal' : i + ' Des', tip: jt(v), b: ((220 - yOf(v)) / 220 * 100).toFixed(1) + '%' })),
+      showSaldo: chart === 'saldo', showBars: chart === 'bars',
+      segSaldo: 'cseg' + (chart === 'saldo' ? ' cseg-on' : ''), segBars: 'cseg' + (chart === 'bars' ? ' cseg-on' : ''),
+      showSaldoFn: () => this.setState({ chart: 'saldo' }), showBarsFn: () => this.setState({ chart: 'bars' }),
+      chartTitle: chart === 'saldo' ? 'Sisa saldo dompet' : 'Belanja harian',
+      chartSub: chart === 'saldo' ? 'TURUN RP 21,92 JT SELAMA 1–8 DES · ARAHKAN KURSOR' : '1–8 DES 2026 · IKUT SARINGAN · ARAHKAN KURSOR',
+      cat, q,
+      onCat: e => this.setState({ cat: e.target.value }),
+      onQ: e => this.setState({ q: e.target.value }),
+      reset: () => this.setState({ cat: 'all', q: '' }),
+      totalLabel: rp(total),
+      rowCountLabel: rows.length + ' transaksi',
+      cats: ['Material', 'Operasional', 'Alat'].map(name => {
+        const v = all.filter(r => r.cat === name).reduce((s, r) => s + r.amt, 0);
+        const pct = Math.round(v / grand * 100);
+        return { name, col: colors[name], w: Math.max(2, pct) + '%', pct: pct + '%', on: cat === name, weight: cat === name ? 700 : 500, pick: () => this.setState({ cat: cat === name ? 'all' : name }) };
+      }),
+      days: perDay.map((v, k) => ({ label: (k + 1) + ' Des', h: Math.max(3, Math.round(v / max * 100)) + '%', tip: v ? rp(v) : 'Tidak ada belanja' })),
+      rows: rows.map(r => ({
+        dateLabel: String(r.d).padStart(2, '0') + ' Des', cat: r.cat, col: colors[r.cat],
+        desc: r.desc, qty: r.qty, unit: r.unit,
+        priceLabel: rp(r.price), amtLabel: rp(r.amt), balLabel: rp(r.bal),
+        proofAria: 'Lihat bukti belanja ' + r.desc
+      })),
+      noRows: rows.length === 0,
+      sortDate: setSort('date'), sortCat: setSort('cat'), sortAmt: setSort('amt'),
+      arrDate: arr('date'), arrCat: arr('cat'), arrAmt: arr('amt')
+    };
+  }
+}
+</script>
+</body>
+</html>

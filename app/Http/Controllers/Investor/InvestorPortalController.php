@@ -21,12 +21,22 @@ class InvestorPortalController extends Controller
 {
     public function home(): Response
     {
-        $result = (new ErpApiClient)->investorInvestments();
+        $erp = new ErpApiClient;
+        $result = $erp->investorInvestments();
+
+        // Kartu "Penawaran baru": penawaran dibuka pertama yang belum dijawab (lalu yang dibuka mana pun).
+        $offers = collect($erp->investorOffers()['offers'] ?? [])->where('open', true);
+        $featured = $offers->firstWhere('my_response', null) ?? $offers->first();
 
         return Inertia::render('investor/home', [
             'investments' => $result['investments'] ?? [],
             'totals' => $result['totals'] ?? null,
             'openOffers' => $result['open_offers'] ?? 0,
+            'openOfferCount' => $offers->count(),
+            'featuredOffer' => $featured,
+            'rates' => $this->rates($erp),
+            // Isi tombol lonceng (5 terbaru) — halaman Notifikasi tetap berhalaman.
+            'recentNotifications' => array_slice($erp->investorNotifications(1)['data'] ?? [], 0, 5),
             'erpUnreachable' => $result === null,
         ]);
     }
@@ -206,6 +216,6 @@ class InvestorPortalController extends Controller
 
     private function forgetUnread(): void
     {
-        session()->forget('portal.investor_unread');
+        session()->forget(['portal.investor_unread', 'portal.investor_summary']);
     }
 }

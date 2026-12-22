@@ -1,5 +1,5 @@
-import AppLayoutTemplate from '@/layouts/app/app-header-layout';
+import { PortalShell } from '@/components/el/portal-shell';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-    return <AppLayoutTemplate>{children}</AppLayoutTemplate>;
+    return <PortalShell>{children}</PortalShell>;
 }

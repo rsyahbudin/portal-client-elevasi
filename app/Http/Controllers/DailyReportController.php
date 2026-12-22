@@ -9,23 +9,32 @@ use Inertia\Response;
 
 class DailyReportController extends Controller
 {
+    /**
+     * Kalender laporan per bulan (desain docs/LaporanHarian.dc.html). Bulan bawaan = bulan laporan terbaru; bulan
+     * yang boleh dibuka = `available_months` dari ERP.
+     */
     public function index(Request $request, int $project): Response
     {
         $erp = new ErpApiClient;
 
-        $projectData = $erp->project($project);
+        $projectData = $erp->projectWithProgress($project);
         abort_if($projectData === null, 404);
 
-        $reports = $erp->dailyReports(
-            $project,
-            (int) $request->query('page', 1),
-            $request->query('month'),
-        );
+        $first = $erp->dailyReports($project);
+        $months = array_values($first['available_months'] ?? []);
+        $month = $request->query('month');
+        if (! is_string($month) || ! in_array($month, $months, true)) {
+            $month = $months[0] ?? now()->format('Y-m');
+        }
+
+        $reports = $first === null ? null : ($months ? $erp->monthReports($project, $month) : ['data' => []]);
 
         return Inertia::render('reports/index', [
             'project' => $projectData,
-            'reports' => $reports,
-            'selectedMonth' => $request->query('month'),
+            'reports' => $reports['data'] ?? [],
+            'availableMonths' => $months,
+            'month' => $month,
+            'erpUnreachable' => $first === null,
         ]);
     }
 

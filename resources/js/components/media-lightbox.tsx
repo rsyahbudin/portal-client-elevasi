@@ -146,7 +146,7 @@ export function MediaLightbox({
             onOpenChange={(open) => !open && onClose()}
         >
             <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/90 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(6,7,8,0.94)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
                 <DialogPrimitive.Content
                     className="fixed inset-0 z-50 flex flex-col focus:outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
                     aria-describedby={undefined}
@@ -157,16 +157,21 @@ export function MediaLightbox({
                             'Pratinjau berkas'}
                     </DialogPrimitive.Title>
 
-                    <header className="flex shrink-0 items-center justify-between gap-3 p-3 text-white sm:p-4">
-                        <span className="text-sm text-white/70 tabular-nums">
-                            {isOpen ? `${index + 1} / ${items.length}` : ''}
+                    <header className="flex shrink-0 items-center justify-between gap-3 p-4 text-ink sm:p-5">
+                        <span className="min-w-0 truncate font-mono text-[13px]">
+                            <span className="text-brand">
+                                {isOpen ? `${index + 1} / ${items.length}` : ''}
+                            </span>
+                            {current
+                                ? ` · ${current.isVideo ? 'Video' : 'Foto'}`
+                                : ''}
                         </span>
 
                         <div className="flex items-center gap-1">
                             {current && (
                                 <a
                                     href={downloadUrl(current.id)}
-                                    className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+                                    className="inline-flex h-12 items-center gap-2 rounded-[14px] border border-line-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
                                 >
                                     <Download className="size-4 shrink-0" />
                                     <span className="hidden sm:inline">
@@ -175,7 +180,7 @@ export function MediaLightbox({
                                 </a>
                             )}
                             <DialogPrimitive.Close
-                                className="rounded-lg p-2 text-white transition-colors hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+                                className="grid size-12 place-items-center rounded-[14px] border border-line-strong bg-surface text-ink transition-colors hover:border-brand hover:text-brand"
                                 aria-label="Tutup"
                             >
                                 <X className="size-5" />
@@ -184,7 +189,7 @@ export function MediaLightbox({
                     </header>
 
                     <div
-                        className="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-14"
+                        className="relative mx-2 mb-4 flex min-h-0 flex-1 items-center justify-center rounded-[20px] border border-line bg-side sm:mx-[76px] sm:mb-5"
                         onTouchStart={(e) =>
                             setTouchStartX(e.touches[0]?.clientX ?? null)
                         }
@@ -193,7 +198,7 @@ export function MediaLightbox({
                         }
                     >
                         {loading && !failed && (
-                            <span className="pointer-events-none absolute text-white/70">
+                            <span className="pointer-events-none absolute text-brand">
                                 <Spinner />
                             </span>
                         )}
@@ -205,7 +210,7 @@ export function MediaLightbox({
                                 alt={current.caption || current.fileName}
                                 onLoad={() => setLoadedId(current.id)}
                                 onError={() => setFailedId(current.id)}
-                                className="max-h-full max-w-full object-contain"
+                                className="max-h-full max-w-full rounded-[20px] object-contain"
                             />
                         )}
 
@@ -248,7 +253,7 @@ export function MediaLightbox({
                                     type="button"
                                     onClick={goPrev}
                                     aria-label="Sebelumnya"
-                                    className="absolute left-1 grid size-11 place-items-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none sm:left-2"
+                                    className="absolute left-2 grid size-12 place-items-center rounded-[14px] border border-line-strong bg-surface text-ink transition-colors hover:border-brand hover:text-brand sm:-left-[64px]"
                                 >
                                     <ChevronLeft className="size-6" />
                                 </button>
@@ -256,7 +261,7 @@ export function MediaLightbox({
                                     type="button"
                                     onClick={goNext}
                                     aria-label="Berikutnya"
-                                    className="absolute right-1 grid size-11 place-items-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none sm:right-2"
+                                    className="absolute right-2 grid size-12 place-items-center rounded-[14px] border border-line-strong bg-surface text-ink transition-colors hover:border-brand hover:text-brand sm:-right-[64px]"
                                 >
                                     <ChevronRight className="size-6" />
                                 </button>
@@ -265,8 +270,8 @@ export function MediaLightbox({
                     </div>
 
                     {current?.caption && (
-                        <footer className="shrink-0 p-4 text-center">
-                            <p className="mx-auto max-w-2xl text-sm text-white/80">
+                        <footer className="-mt-2 shrink-0 px-4 pb-5 text-center">
+                            <p className="mx-auto max-w-2xl text-sm text-ink-2">
                                 {current.caption}
                             </p>
                         </footer>

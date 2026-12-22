@@ -1,34 +1,15 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- Inline script to detect system dark mode preference and apply it immediately --}}
-        <script>
-            (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
-
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
-                    }
-                }
-            })();
-        </script>
-
-        {{-- Warna alas harus sudah benar SEBELUM app.css termuat, supaya tidak
-             ada kedip putih/gelap saat load. Nilai di sini wajib sama persis
-             dengan --background di resources/css/app.css. --}}
+        {{-- Warna alas harus sudah benar SEBELUM app.css termuat (tidak berkedip). Sama dengan --background
+             di resources/css/app.css. Desain Portal hanya tema gelap. --}}
         <style>
             html {
-                background-color: oklch(0.976 0.003 165);
-            }
-
-            html.dark {
-                background-color: oklch(0.165 0.008 165);
+                background-color: #0c0d0f;
+                color-scheme: dark;
             }
         </style>
 

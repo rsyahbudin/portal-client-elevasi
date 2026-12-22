@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Proyek Saya — Portal Klien</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0D0F}
+a{color:#FFD23F}a:hover{color:#FFE27A}
+button{font:inherit}
+.navi{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#C9CDD3;text-decoration:none;font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.navi:hover{background:#1A1D22;color:#FFFFFF}
+.navi-on{background:#FFD23F;color:#0C0D0F;font-weight:700}
+.navi-on:hover{background:#FFD23F;color:#0C0D0F}
+.ibtn{width:44px;height:44px;border-radius:12px;border:1px solid #2A2E35;background:#15171B;color:#C9CDD3;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+.ibtn:hover{border-color:#FFD23F;color:#FFD23F}
+.mob-only{display:none}
+@media (max-width: 860px){.side-hide{display:none !important}.mob-only{display:grid}.side{border-right:0 !important;border-bottom:1px solid #24272E}}
+.seg{min-height:40px;padding:0 16px;border:0;border-radius:11px;background:transparent;color:#9BA1AA;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;transition:all .2s}
+.seg:hover{color:#FFFFFF}
+.seg-on{background:#F4F4F2;color:#0C0D0F}
+.seg-on:hover{color:#0C0D0F}
+.pcard{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;padding:22px;border-radius:24px;background:#15171B;border:1px solid #24272E;text-decoration:none;color:#F4F4F2;position:relative;overflow:hidden;transition:border-color .25s,transform .25s,background .25s}
+.pcard:hover{border-color:#FFD23F;transform:translateY(-3px);background:#181A1F;color:#F4F4F2}
+.pcard:hover .go{background:#FFD23F;color:#0C0D0F;transform:rotate(-45deg)}
+.go{transition:all .25s}
+.tile{border-radius:24px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:150px;box-sizing:border-box}
+.site{background-color:#111316;background-image:radial-gradient(#1F2228 1px,transparent 1.2px);background-size:16px 16px}
+.lot{position:relative;aspect-ratio:1/1.15;border-radius:10px;border:1.5px solid #2A2E35;background:#1A1D22;overflow:hidden;cursor:pointer;padding:0;color:#F4F4F2;transition:transform .2s,border-color .2s,opacity .2s,box-shadow .2s}
+.lot:hover{transform:translateY(-3px);border-color:#7C828C}
+.lot-on{border-color:#FFD23F;box-shadow:0 0 0 3px rgba(255,210,63,.25)}
+.lot-on:hover{border-color:#FFD23F}
+.lot-dim{opacity:.28}
+.lfill{position:absolute;left:0;right:0;bottom:0;transition:height .5s ease}
+.pill{position:absolute;padding:2px 5px;border-radius:5px;background:#0C0D0F;color:#F4F4F2;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;line-height:1.3}
+.lot-empty{aspect-ratio:1/1.15;border-radius:10px;border:1px dashed #2A2E35;background-image:repeating-linear-gradient(135deg,#17191D 0 2px,transparent 2px 9px);padding:6px 7px;box-sizing:border-box;font-family:'JetBrains Mono',monospace;font-size:11px;color:#7C828C}
+.road{height:20px;border-radius:6px;background-color:#0C0D0F;background-image:linear-gradient(90deg,#3A3F47 50%,transparent 50%);background-size:28px 2px;background-repeat:repeat-x;background-position:0 center}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 8px 0 18px;border-radius:14px;background:#FFD23F;color:#0C0D0F;font-weight:700;text-decoration:none;transition:transform .2s}
+.cta:hover{transform:translateY(-2px);color:#0C0D0F}
+.swap{animation:swap .3s ease-out}
+@keyframes swap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lane{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;width:100%;padding:12px 14px;border-radius:16px;border:1.5px solid transparent;background:transparent;color:#F4F4F2;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,opacity .2s}
+.lane:hover{background:#1A1D22}
+.lane-on{background:#1C1A10;border-color:#FFD23F}
+.lane-on:hover{background:#1C1A10}
+.lane-dim{opacity:.3}
+.lane:hover .bar{filter:brightness(1.15)}
+.trk{position:relative;display:block;flex:999 1 360px;min-width:0;height:40px}
+.bar{position:absolute;top:6px;bottom:6px;border-radius:10px;background:#2A2E35;overflow:hidden;transition:filter .2s}
+.mline{position:absolute;top:-12px;bottom:-12px;width:1px;background:#22252B}
+.tline{position:absolute;top:-14px;bottom:-14px;width:0;border-left:2px dashed #F4F4F2;opacity:.7}
+.stp{display:flex;align-items:center;gap:10px;font-size:13px;min-height:30px}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 1120px; background: #0C0D0F; color: #F4F4F2; font-family: 'Inter', system-ui, sans-serif;">
+
+  <aside class="side" style="flex: 1 1 248px; max-width: 100%; box-sizing: border-box; background: #111316; border-right: 1px solid #24272E; padding: 22px 16px; display: flex; flex-direction: column; gap: 26px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <a href="KlienDashboard.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #F4F4F2;">
+        <span style="width: 38px; height: 38px; border-radius: 12px; background: #FFD23F; color: #0C0D0F; display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px;">E</span>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.02em;">elevasi<span style="color: #FFD23F;">.</span></span>
+      </a>
+      <a href="Login.dc.html" class="ibtn mob-only" aria-label="Keluar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg></a>
+    </div>
+    <div class="side-hide" style="padding: 14px; border-radius: 16px; background: #1A1D22; border: 1px solid #2A2E35; display: flex; flex-direction: column; gap: 4px;">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #9BA1AA;">PIN KAWASAN</span>
+      <span style="font-weight: 700; font-size: 16px;">Bukit Hijau</span>
+      <span style="font-size: 12px; color: #9BA1AA;">4 proyek terhubung</span>
+    </div>
+    <nav class="side-hide" aria-label="Navigasi" style="display: flex; flex-direction: column; gap: 4px;">
+      <a href="KlienDashboard.dc.html" class="navi navi-on" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>Proyek Saya</a>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #7C828C; padding: 18px 12px 6px;">PROYEK</span>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFD23F;"></span><span style="flex: 1;">Rumah Cipete</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">62%</span></a>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFD23F;"></span><span style="flex: 1;">ME Ruko Cipete</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">58%</span></a>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFD23F;"></span><span style="flex: 1;">Dapur Kemang</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">40%</span></a>
+      <a href="LaporanHarian.dc.html" class="navi"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4ADE80;"></span><span style="flex: 1;">Fasad Asoka</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9BA1AA;">100%</span></a>
+    </nav>
+    <div class="side-hide" style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid #24272E;">
+      <span style="width: 38px; height: 38px; border-radius: 50%; background: #2A2E35; display: grid; place-items: center; font-weight: 700; font-size: 13px;">BS</span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><span style="font-size: 14px; font-weight: 600;">Budi Santoso</span><span style="font-size: 12px; color: #9BA1AA;">Pengawas</span></span>
+      <a href="Login.dc.html" class="ibtn" aria-label="Keluar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg></a>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(20px, 4vw, 44px); display: flex; flex-direction: column; gap: 28px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="font-size: 15px; color: #9BA1AA;">Selamat sore, Budi</span>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 5.4vw, 72px); line-height: 0.92; letter-spacing: -0.045em;">Proyek Saya</h1>
+      </div>
+      <span style="padding: 10px 14px; border-radius: 12px; background: #15171B; border: 1px solid #24272E; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9CDD3;">Kam, 10 Des 2026</span>
+    </div>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px;">
+      <div class="tile" style="background: #FFD23F; color: #0C0D0F;">
+        <span style="font-size: 14px; font-weight: 600;">Total proyek</span>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 76px; line-height: 0.8; letter-spacing: -0.05em;">4</span>
+      </div>
+      <div class="tile" style="background: #15171B; border: 1px solid #24272E;">
+        <span style="font-size: 14px; color: #9BA1AA;">Sedang berjalan</span>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 76px; line-height: 0.8; letter-spacing: -0.05em;">3</span>
+      </div>
+      <div class="tile" style="background: #15171B; border: 1px solid #24272E;">
+        <span style="font-size: 14px; color: #9BA1AA;">Serah terima</span>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 76px; line-height: 0.8; letter-spacing: -0.05em; color: #4ADE80;">1</span>
+      </div>
+      <div class="tile" style="background: #15171B; border: 1px solid #24272E;">
+        <span style="font-size: 14px; color: #9BA1AA;">Rata-rata progres fisik</span>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 34px;">65%</span>
+          <div style="height: 8px; border-radius: 4px; background: #24272E; overflow: hidden;"><div style="width: 65%; height: 100%; background: #FFD23F; border-radius: 4px;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <sc-if value="{{showPartialError}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: #2A1A0C; border: 1px solid #7A4A16; color: #FFD9A8; font-size: 14px; line-height: 1.5;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px;"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+        <span><strong>Sebagian data tidak bisa dimuat.</strong> Beberapa proyek mungkin belum tampil. Coba muat ulang beberapa saat lagi.</span>
+      </div>
+    </sc-if>
+
+    <section style="display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em;">Kawasan Bukit Hijau</h2>
+        <div role="group" aria-label="Saring status" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #15171B; border: 1px solid #24272E; overflow-x: auto; max-width: 100%;">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+            <button type="button" class="{{f.cls}}" onClick="{{f.pick}}" aria-pressed="{{f.on}}">{{f.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{hasProjects}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch;">
+          <section aria-label="Jadwal paralel proyek" style="flex: 999 1 540px; min-width: 0; border-radius: 26px; background: #111316; border: 1px solid #24272E; padding: 18px 10px 12px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 0 14px 6px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: #FFD23F;">JADWAL PARALEL · KLIK PROYEK</span>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12px; color: #C9CDD3;">
+                <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 18px; height: 10px; border-radius: 3px; background: #FFD23F;"></span>Progres</span>
+                <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 18px; height: 10px; border-radius: 3px; background: #2A2E35;"></span>Sisa jadwal</span>
+                <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 0; height: 14px; border-left: 2px dashed #F4F4F2;"></span>Hari ini</span>
+              </div>
+            </div>
+            <div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 0 18px; padding: 0 16px;">
+              <span style="flex: 1 1 230px; min-width: 0;"></span>
+              <span class="trk" style="height: 18px;">
+                <sc-for list="{{months}}" as="m" hint-placeholder-count="7">
+                  <span style="position: absolute; left: {{m.l}}; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9BA1AA; padding-left: 4px;">{{m.label}}</span>
+                </sc-for>
+              </span>
+            </div>
+            <sc-for list="{{projects}}" as="p" hint-placeholder-count="4">
+              <button type="button" class="{{p.cls}}" onClick="{{p.pick}}" aria-pressed="{{p.sel}}" aria-label="{{p.aria}}">
+                <span style="flex: 1 1 230px; min-width: 0; display: flex; flex-direction: column; gap: 5px;">
+                  <span style="display: flex; align-items: center; gap: 8px;">
+                    <span style="padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; background: {{p.typeBg}}; color: #0C0D0F;">{{p.typeLabel}}</span>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9BA1AA;">{{p.range}}</span>
+                  </span>
+                  <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.1; letter-spacing: -0.02em;">{{p.name}}</span>
+                  <span style="font-size: 12px; color: #9BA1AA;">{{p.loc}}</span>
+                </span>
+                <span class="trk">
+                  <sc-for list="{{monthLines}}" as="ml" hint-placeholder-count="7">
+                    <span class="mline" style="left: {{ml.l}};"></span>
+                  </sc-for>
+                  <span class="bar" style="left: {{p.l}}; width: {{p.w}};">
+                    <span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{p.fillW}}; background: {{p.col}};"></span>
+                  </span>
+                  <span class="tline" style="left: {{todayL}};"></span>
+                  <span style="position: absolute; top: 50%; transform: translateY(-50%); left: {{p.tagL}}; padding: 2px 6px; border-radius: 6px; background: #0C0D0F; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; white-space: nowrap;">{{p.pct}}%</span>
+                </span>
+              </button>
+            </sc-for>
+          </section>
+
+          <aside class="swap" aria-live="polite" style="flex: 1 1 300px; min-width: 0; border-radius: 26px; background: #15171B; border: 1px solid #24272E; padding: 24px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div style="width: 92px; height: 92px; flex: none; border-radius: 50%; background: {{cur.ring}}; display: grid; place-items: center;">
+                <div style="width: 72px; height: 72px; border-radius: 50%; background: #15171B; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 19px;">{{cur.pct}}%</span>
+                  <span style="font-size: 10px; color: #9BA1AA;">fisik</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+                <span style="align-self: flex-start; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; background: {{cur.typeBg}}; color: #0C0D0F;">{{cur.typeLabel}}</span>
+                <span style="font-size: 12px; font-weight: 700; color: {{cur.col}};">{{cur.statusText}}</span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.02; letter-spacing: -0.035em;">{{cur.name}}</span>
+              <span style="font-size: 13px; color: #9BA1AA;">{{cur.loc}}</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C9CDD3; padding-top: 4px;">{{cur.range}}</span>
+            </div>
+            <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px;">
+              <sc-for list="{{cur.steps}}" as="s" hint-placeholder-count="5">
+                <li class="stp">
+                  <span style="width: 24px; height: 24px; flex: none; box-sizing: border-box; border-radius: 8px; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; background: {{s.bg}}; color: {{s.fg}}; border: {{s.bd}};">{{s.n}}</span>
+                  <span style="flex: 1; color: {{s.tc}}; font-weight: {{s.w}};">{{s.name}}</span>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #9BA1AA;">{{s.tag}}</span>
+                </li>
+              </sc-for>
+            </ol>
+            <div style="padding: 14px; border-radius: 14px; background: #0C0D0F; border: 1px solid #24272E; display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #9BA1AA;">LAPORAN TERAKHIR · {{cur.lastDate}}</span>
+              <span style="font-size: 14px; font-weight: 600; line-height: 1.4;">{{cur.lastTitle}}</span>
+            </div>
+            <a href="LaporanHarian.dc.html" class="cta" style="margin-top: auto;">Buka proyek
+              <span style="width: 38px; height: 38px; border-radius: 10px; background: #0C0D0F; color: #FFD23F; display: grid; place-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+            </a>
+          </aside>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+        <div style="border: 1.5px dashed #2A2E35; border-radius: 24px; padding: 64px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;">
+          <span style="width: 60px; height: 60px; border-radius: 18px; background: #FFD23F; color: #0C0D0F; display: grid; place-items: center;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12"></path></svg>
+          </span>
+          <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -0.02em;">Belum ada proyek yang terhubung</span>
+          <span style="font-size: 15px; color: #9BA1AA; max-width: 420px; line-height: 1.55;">Proyek akan muncul di sini setelah staf Elevasi menghubungkannya dengan PIN Anda.</span>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showPartialError":{"editor":"boolean","default":false},"emptyState":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  state = { filter: 'semua', sel: 'cipete' };
+  renderVals() {
+    const all = [
+      { id: 'cipete', name: 'Rumah Tinggal Cipete', type: 'bangun', loc: 'Bukit Hijau Blok A-12', start: [2026, 7, 4], end: [2027, 1, 28], stages: ['Persiapan', 'Pondasi', 'Struktur', 'Struktur atap', 'MEP', 'Finishing'], stage: 4, pct: 62, kind: 'berjalan', lastDate: '08 DES', lastTitle: 'Pemasangan rangka atap baja ringan' },
+      { id: 'me', name: 'Instalasi ME Ruko Cipete', type: 'me', loc: 'Jl. Cipete Raya No. 12', start: [2026, 10, 3], end: [2026, 11, 20], stages: ['Survei jalur', 'Instalasi listrik', 'Instalasi plumbing', 'Testing & commissioning'], stage: 3, pct: 58, kind: 'berjalan', lastDate: '09 DES', lastTitle: 'Penarikan pipa air bersih lantai 1' },
+      { id: 'dapur', name: 'Renovasi Dapur Kemang', type: 'renov', loc: 'Jl. Kemang Timur No. 5', start: [2026, 10, 24], end: [2026, 11, 31], stages: ['Bongkar', 'Instalasi & keramik', 'Kitchen set'], stage: 2, pct: 40, kind: 'berjalan', lastDate: '08 DES', lastTitle: 'Pemasangan keramik dinding dapur' },
+      { id: 'fasad', name: 'Renovasi Fasad Asoka', type: 'renov', loc: 'Jl. Asoka No. 7', start: [2026, 9, 1], end: [2026, 10, 28], stages: ['Bongkar', 'Rangka & panel', 'Pengecatan'], stage: 3, pct: 100, kind: 'serah', lastDate: '28 NOV', lastTitle: 'Berita acara serah terima ditandatangani' }
+    ];
+    const types = { bangun: ['BANGUN BARU', '#F4F4F2'], me: ['ME', '#7DD3FC'], renov: ['RENOVASI', '#C4B5FD'] };
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const day = 86400000;
+    const t0 = new Date(2026, 7, 1).getTime(), t1 = new Date(2027, 2, 1).getTime(), span = t1 - t0;
+    const pos = t => Math.max(0, Math.min(100, (t - t0) / span * 100));
+    const today = new Date(2026, 11, 10).getTime();
+    const fmtD = a => a[2] + ' ' + MON[a[1]] + (a[0] !== 2026 ? ' ' + a[0] : '');
+    const f = this.state.filter;
+    const empty = !!this.props.emptyState;
+    const match = p => f === 'semua' || p.kind === f;
+    const list = empty ? [] : all;
+    const vis = list.filter(match);
+    let sel = this.state.sel;
+    if (!vis.find(p => p.id === sel)) sel = vis.length ? vis[0].id : null;
+    const months = [];
+    for (let i = 0; i < 7; i++) { const d = new Date(2026, 7 + i, 1); months.push({ label: MON[d.getMonth()], l: pos(d.getTime()).toFixed(2) + '%' }); }
+    const build = p => {
+      const s = new Date(p.start[0], p.start[1], p.start[2]).getTime();
+      const e = new Date(p.end[0], p.end[1], p.end[2]).getTime();
+      const l = pos(s), r = pos(e), w = Math.max(1.5, r - l);
+      const done = p.kind === 'serah';
+      const col = done ? '#4ADE80' : '#FFD23F';
+      const left = Math.round((e - today) / day);
+      return {
+        ...p, sel: p.id === sel,
+        typeLabel: types[p.type][0], typeBg: types[p.type][1],
+        range: fmtD(p.start) + ' – ' + fmtD(p.end),
+        l: l.toFixed(2) + '%', w: w.toFixed(2) + '%', fillW: p.pct + '%', col,
+        tagL: 'calc(' + Math.min(r, 88).toFixed(2) + '% + 6px)',
+        aria: p.name + ', ' + types[p.type][0].toLowerCase() + ', progres ' + p.pct + ' persen',
+        cls: 'lane' + (p.id === sel ? ' lane-on' : '') + (match(p) ? '' : ' lane-dim'),
+        statusText: done ? 'SERAH TERIMA' : (left >= 0 ? 'BERJALAN · SISA ' + left + ' HARI' : 'MELEWATI JADWAL'),
+        ring: 'conic-gradient(' + col + ' ' + Math.round(p.pct * 3.6) + 'deg, #24272E 0)',
+        steps: p.stages.map((name, i) => {
+          const n = i + 1;
+          const isDone = n < p.stage || (done && n === p.stage);
+          const isNow = n === p.stage && !done;
+          return {
+            n, name,
+            tag: isDone ? 'SELESAI' : isNow ? 'SEKARANG' : '',
+            bg: isDone ? '#F4F4F2' : isNow ? '#FFD23F' : 'transparent',
+            fg: isDone || isNow ? '#0C0D0F' : '#9BA1AA',
+            bd: isDone ? '1px solid #F4F4F2' : isNow ? '1px solid #FFD23F' : '1px solid #3A3F47',
+            tc: isDone || isNow ? '#F4F4F2' : '#9BA1AA', w: isNow ? 700 : 500
+          };
+        }),
+        pick: () => this.setState({ sel: p.id })
+      };
+    };
+    const projects = list.map(build);
+    const cur = projects.find(p => p.id === sel) || build(all[0]);
+    const defs = [['semua', 'Semua'], ['berjalan', 'Berjalan'], ['serah', 'Serah terima']];
+    return {
+      showPartialError: !!this.props.showPartialError,
+      filters: defs.map(([k, label]) => ({ label, on: f === k, cls: 'seg' + (f === k ? ' seg-on' : ''), pick: () => this.setState({ filter: k }) })),
+      months, monthLines: months, todayL: pos(today).toFixed(2) + '%',
+      projects, cur,
+      hasProjects: vis.length > 0, isEmpty: vis.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

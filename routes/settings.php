@@ -2,5 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('settings', '/settings/appearance');
-Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+// Pengaturan Tampilan dihapus: desain Portal (docs/HANDOFF.md) hanya tema gelap. Tautan lama dialihkan.
+Route::redirect('settings', '/dashboard');
+Route::redirect('settings/appearance', '/dashboard')->name('appearance.edit');

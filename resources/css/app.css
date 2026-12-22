@@ -12,7 +12,34 @@
         'Inter', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
-    --font-serif: 'Source Serif 4', ui-serif, Georgia, 'Times New Roman', serif;
+    /* Judul & angka besar memakai Bricolage Grotesque (desain docs/HANDOFF.md). `font-serif` lama dipetakan ke
+       font judul yang sama supaya halaman yang belum diubah tetap konsisten. */
+    --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Sidebar Portal jadi bar atas di bawah 860px (HANDOFF.md). Varian `nav:`. */
+    --breakpoint-nav: 53.75rem;
+
+    /* Token desain Portal (HANDOFF.md) — tema gelap. */
+    --color-bg: #0c0d0f;
+    --color-side: #111316;
+    --color-surface: #15171b;
+    --color-surface-2: #1a1d22;
+    --color-line: #24272e;
+    --color-line-strong: #2a2e35;
+    --color-ink: #f4f4f2;
+    --color-ink-2: #c9cdd3;
+    --color-dim: #9ba1aa;
+    --color-faint: #7c828c;
+    --color-brand: #ffd23f;
+    --color-brand-hover: #ffdd66;
+    --color-success: #4ade80;
+    --color-info: #7dd3fc;
+    --color-renov: #c4b5fd;
+    --color-warn: #fb923c;
+    --color-danger: #f87171;
+    --color-danger-ink: #fca5a5;
 
     --radius-xl: calc(var(--radius) + 4px);
     --radius-lg: var(--radius);
@@ -95,104 +122,53 @@
  * lebih terang dari alasnya. Di mode gelap urutannya dibalik: --card lebih
  * terang dari --background.
  */
-:root {
-    --radius: 0.75rem;
-
-    --background: oklch(0.976 0.003 165);
-    --foreground: oklch(0.19 0.012 165);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.19 0.012 165);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.19 0.012 165);
-
-    /* Hijau brand — kontras 5.06:1 dengan teks putih, lolos WCAG AA. */
-    --primary: oklch(0.527 0.112 160);
-    --primary-foreground: oklch(0.99 0 0);
-
-    --secondary: oklch(0.958 0.005 165);
-    --secondary-foreground: oklch(0.3 0.015 165);
-    --muted: oklch(0.962 0.004 165);
-    --muted-foreground: oklch(0.505 0.014 165);
-    --accent: oklch(0.947 0.019 163);
-    --accent-foreground: oklch(0.35 0.055 160);
-
-    --destructive: oklch(0.585 0.2 27);
-    --destructive-foreground: oklch(0.99 0 0);
-
-    --border: oklch(0.915 0.005 165);
-    --input: oklch(0.905 0.006 165);
-    --ring: oklch(0.527 0.112 160);
-
-    /*
-     * Kurva S: realisasi (chart-1, hijau brand) vs rencana (chart-2, biru).
-     * Pasangan ini DIVALIDASI, bukan dikira-kira — lolos enam pemeriksaan
-     * palet kategorikal di permukaan putih: pita lightness, chroma minimum,
-     * pemisahan buta warna (deutan ΔE 18.7 · tritan 8.1), ambang penglihatan
-     * normal (ΔE 20.8), dan kontras terhadap alas.
-     * Jangan ganti nilainya tanpa memvalidasi ulang pasangannya.
-     */
-    --chart-1: oklch(0.527 0.112 160);
-    --chart-2: oklch(0.601 0.142 259);
-    --chart-3: oklch(0.62 0.1 200);
-    --chart-4: oklch(0.68 0.11 130);
-    --chart-5: oklch(0.58 0.09 300);
-
-    --sidebar: oklch(0.985 0.003 165);
-    --sidebar-foreground: oklch(0.19 0.012 165);
-    --sidebar-primary: oklch(0.527 0.112 160);
-    --sidebar-primary-foreground: oklch(0.99 0 0);
-    --sidebar-accent: oklch(0.947 0.019 163);
-    --sidebar-accent-foreground: oklch(0.35 0.055 160);
-    --sidebar-border: oklch(0.915 0.005 165);
-    --sidebar-ring: oklch(0.527 0.112 160);
-}
-
+/*
+ * Desain Portal (docs/HANDOFF.md) hanya tema gelap — varian terang belum didesain, jadi :root dan .dark
+ * memakai token yang sama. Warna khusus desain ada di @theme (bg, surface, brand, success, ...).
+ */
+:root,
 .dark {
-    --background: oklch(0.165 0.008 165);
-    --foreground: oklch(0.965 0.003 165);
-    --card: oklch(0.208 0.009 165);
-    --card-foreground: oklch(0.965 0.003 165);
-    --popover: oklch(0.208 0.009 165);
-    --popover-foreground: oklch(0.965 0.003 165);
+    --radius: 0.875rem;
 
-    /* Hijau dinaikkan lightness-nya supaya tetap terbaca di atas gelap. */
-    --primary: oklch(0.7 0.13 160);
-    --primary-foreground: oklch(0.17 0.02 165);
+    --background: #0c0d0f;
+    --foreground: #f4f4f2;
+    --card: #15171b;
+    --card-foreground: #f4f4f2;
+    --popover: #15171b;
+    --popover-foreground: #f4f4f2;
 
-    --secondary: oklch(0.268 0.011 165);
-    --secondary-foreground: oklch(0.94 0.004 165);
-    --muted: oklch(0.248 0.01 165);
-    --muted-foreground: oklch(0.68 0.013 165);
-    --accent: oklch(0.3 0.028 163);
-    --accent-foreground: oklch(0.9 0.04 160);
+    --primary: #ffd23f;
+    --primary-foreground: #0c0d0f;
 
-    --destructive: oklch(0.65 0.19 27);
-    --destructive-foreground: oklch(0.16 0.02 165);
+    --secondary: #1a1d22;
+    --secondary-foreground: #f4f4f2;
+    --muted: #1a1d22;
+    --muted-foreground: #9ba1aa;
+    --accent: #1a1d22;
+    --accent-foreground: #f4f4f2;
 
-    --border: oklch(0.298 0.011 165);
-    --input: oklch(0.32 0.012 165);
-    --ring: oklch(0.7 0.13 160);
+    --destructive: #f87171;
+    --destructive-foreground: #0c0d0f;
 
-    /*
-     * Bukan pembalikan otomatis dari mode terang — pita lightness untuk alas
-     * gelap berbeda (0.48–0.67, bukan 0.43–0.77), jadi pasangan ini dipilih
-     * dan divalidasi ulang terhadap permukaan kartu gelap: deutan ΔE 19.3,
-     * penglihatan normal ΔE 20.8, kontras lolos.
-     */
-    --chart-1: oklch(0.65 0.13 160);
-    --chart-2: oklch(0.64 0.15 255);
-    --chart-3: oklch(0.66 0.1 200);
-    --chart-4: oklch(0.67 0.11 130);
-    --chart-5: oklch(0.63 0.09 300);
+    --border: #24272e;
+    --input: #2a2e35;
+    --ring: #ffd23f;
 
-    --sidebar: oklch(0.19 0.009 165);
-    --sidebar-foreground: oklch(0.965 0.003 165);
-    --sidebar-primary: oklch(0.7 0.13 160);
-    --sidebar-primary-foreground: oklch(0.17 0.02 165);
-    --sidebar-accent: oklch(0.3 0.028 163);
-    --sidebar-accent-foreground: oklch(0.9 0.04 160);
-    --sidebar-border: oklch(0.298 0.011 165);
-    --sidebar-ring: oklch(0.7 0.13 160);
+    --chart-1: #ffd23f;
+    --chart-2: #7c828c;
+    --chart-3: #7dd3fc;
+    --chart-4: #4ade80;
+    --chart-5: #c4b5fd;
+
+    --sidebar: #111316;
+    --sidebar-foreground: #f4f4f2;
+    --sidebar-primary: #ffd23f;
+    --sidebar-primary-foreground: #0c0d0f;
+    --sidebar-accent: #1a1d22;
+    --sidebar-accent-foreground: #f4f4f2;
+    --sidebar-border: #24272e;
+    --sidebar-ring: #ffd23f;
+    color-scheme: dark;
 }
 
 @layer base {
@@ -209,6 +185,12 @@
     ::selection {
         background-color: var(--primary);
         color: var(--primary-foreground);
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
     }
 
     /* Angka yang berubah (persen progres, jumlah berkas) tidak boleh bergoyang. */
@@ -229,5 +211,379 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+}
+
+/* Pola titik latar (halaman masuk, peta proyek). */
+.el-dots {
+    background-color: var(--color-bg);
+    background-image: radial-gradient(#25282e 1px, transparent 1.2px);
+    background-size: 22px 22px;
+}
+
+/* Arsir untuk foto yang belum termuat / video tanpa thumbnail. */
+.el-hatch {
+    background-color: var(--color-surface-2);
+    background-image: repeating-linear-gradient(135deg, #1f2228 0 2px, transparent 2px 14px);
+}
+
+@keyframes el-marquee {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.el-marquee {
+    animation: el-marquee 28s linear infinite;
+}
+
+@keyframes el-swap {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.el-swap {
+    animation: el-swap 0.3s ease-out;
+}
+
+/*
+ * Komponen desain Portal (docs/*.dc.html). Ditulis sebagai kelas supaya halaman klien & investor memakai bentuk
+ * yang persis sama: tombol, kotak isian, menu samping, tabel, segmen.
+ */
+@layer components {
+    .el-panel {
+        background: var(--color-surface);
+        border: 1px solid var(--color-line);
+        border-radius: 24px;
+        padding: 24px;
+    }
+
+    .el-navi {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 12px;
+        color: var(--color-ink-2);
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition:
+            background 0.15s,
+            color 0.15s;
+    }
+    .el-navi:hover {
+        background: var(--color-surface-2);
+        color: #fff;
+    }
+    .el-navi[aria-current='page'] {
+        background: var(--color-brand);
+        color: var(--color-bg);
+        font-weight: 700;
+    }
+
+    .el-badge {
+        margin-left: auto;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--color-brand);
+        color: var(--color-bg);
+        font-size: 11px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+    }
+    .el-navi[aria-current='page'] .el-badge {
+        background: var(--color-bg);
+        color: var(--color-brand);
+    }
+
+    .el-ibtn {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        flex: none;
+        border-radius: 12px;
+        border: 1px solid var(--color-line-strong);
+        background: var(--color-surface);
+        color: var(--color-ink-2);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition:
+            border-color 0.15s,
+            color 0.15s;
+    }
+    .el-ibtn:hover {
+        border-color: var(--color-brand);
+        color: var(--color-brand);
+    }
+    .el-ibtn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        border-color: var(--color-line-strong);
+        color: var(--color-ink-2);
+    }
+
+    .el-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 50px;
+        padding: 0 20px;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1.5px solid transparent;
+    }
+    .el-btn-pri {
+        background: var(--color-brand);
+        color: var(--color-bg);
+    }
+    .el-btn-pri:hover {
+        background: var(--color-brand-hover);
+        transform: translateY(-2px);
+    }
+    .el-btn-out {
+        background: transparent;
+        border-color: var(--color-line-strong);
+        color: var(--color-ink);
+    }
+    .el-btn-out:hover {
+        border-color: var(--color-brand);
+        color: var(--color-brand);
+    }
+    .el-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .el-cta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 52px;
+        padding: 0 8px 0 18px;
+        border-radius: 14px;
+        background: var(--color-brand);
+        color: var(--color-bg);
+        font-weight: 700;
+        transition: transform 0.2s;
+    }
+    .el-cta:hover {
+        transform: translateY(-2px);
+    }
+
+    .el-mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid var(--color-line-strong);
+        background: var(--color-bg);
+        color: var(--color-ink);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .el-mini:hover {
+        border-color: var(--color-brand);
+        color: var(--color-brand);
+    }
+    .el-mini-danger {
+        color: var(--color-danger-ink);
+    }
+    .el-mini-danger:hover {
+        border-color: var(--color-danger);
+        color: var(--color-danger-ink);
+    }
+
+    .el-field {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 14px;
+        border: 1.5px solid var(--color-line-strong);
+        border-radius: 14px;
+        background: var(--color-bg);
+        color: var(--color-ink);
+        font-size: 15px;
+        outline: none;
+        transition:
+            border-color 0.15s,
+            box-shadow 0.15s;
+    }
+    .el-field::placeholder {
+        color: var(--color-faint);
+    }
+    .el-field:focus {
+        border-color: var(--color-brand);
+        box-shadow: 0 0 0 4px rgb(255 210 63 / 0.14);
+    }
+    .el-field[aria-invalid='true'] {
+        border-color: var(--color-danger);
+    }
+
+    .el-qchip {
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--color-line-strong);
+        background: var(--color-bg);
+        color: var(--color-ink-2);
+        font-size: 13px;
+        font-weight: 700;
+        font-family: var(--font-mono);
+        cursor: pointer;
+    }
+    .el-qchip:hover {
+        border-color: var(--color-brand);
+        color: var(--color-brand);
+    }
+
+    /* Segmen (filter/toggle): wadah gelap, pilihan aktif putih. */
+    .el-segs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 14px;
+        background: var(--color-surface);
+        border: 1px solid var(--color-line);
+    }
+    .el-seg {
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 11px;
+        color: var(--color-dim);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+    .el-seg:hover {
+        color: #fff;
+    }
+    .el-seg[aria-pressed='true'],
+    .el-seg[aria-current='page'],
+    .el-seg[data-state='on'] {
+        background: var(--color-ink);
+        color: var(--color-bg);
+    }
+
+    /* Tab di kepala proyek (Laporan Harian · Dokumentasi · Belanja). */
+    .el-ptabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 16px;
+        background: var(--color-bg);
+        border: 1px solid var(--color-line);
+        overflow-x: auto;
+        max-width: 100%;
+    }
+    .el-ptab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 12px;
+        color: var(--color-dim);
+        font-weight: 600;
+        font-size: 14px;
+        white-space: nowrap;
+        transition: all 0.2s;
+    }
+    .el-ptab:hover {
+        color: #fff;
+        background: var(--color-surface-2);
+    }
+    .el-ptab[aria-current='page'] {
+        background: var(--color-ink);
+        color: var(--color-bg);
+    }
+
+    .el-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 14px;
+        color: var(--color-ink);
+        background: var(--color-surface);
+    }
+    .el-table th,
+    .el-table td {
+        padding: 14px;
+        border-bottom: 1px solid #22252b;
+        text-align: left;
+        vertical-align: middle;
+    }
+    .el-table thead th {
+        background: var(--color-side);
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--color-dim);
+        font-family: var(--font-mono);
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+    .el-table tbody tr:last-child td,
+    .el-table tbody tr:last-child th {
+        border-bottom: 0;
+    }
+    .el-table tbody tr:hover td,
+    .el-table tbody tr:hover th {
+        background: var(--color-surface-2);
+    }
+
+    .el-rep {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 52px;
+        padding: 6px 4px;
+        border-top: 1px solid var(--color-line);
+        color: var(--color-ink);
+    }
+    .el-rep:hover {
+        color: var(--color-brand);
+    }
+
+    .el-label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: var(--color-dim);
+        text-transform: uppercase;
+    }
+
+    .el-display {
+        font-family: var(--font-display);
+        font-weight: 800;
+        letter-spacing: -0.04em;
     }
 }

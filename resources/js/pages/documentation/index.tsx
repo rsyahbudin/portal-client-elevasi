@@ -1,12 +1,11 @@
 import { Head, router } from '@inertiajs/react';
-import { Images, PlayCircle } from 'lucide-react';
+import { Images, Play } from 'lucide-react';
 import { useState } from 'react';
-import { GalleryImage } from '@/components/gallery-image';
-import type { LightboxItem } from '@/components/media-lightbox';
+import { ProjectHeader } from '@/components/el/project-header';
+import type { HeaderProject } from '@/components/el/project-header';
+import { EmptyState, ErpAlert } from '@/components/el/states';
 import { MediaLightbox } from '@/components/media-lightbox';
-import { ProjectNavTabs } from '@/components/project-nav-tabs';
-import { ProjectPageHeader } from '@/components/project-page-header';
-import { cn } from '@/lib/utils';
+import type { LightboxItem } from '@/components/media-lightbox';
 
 interface MediaItem {
     id: number;
@@ -21,13 +20,7 @@ interface MediaItem {
 }
 
 interface Props {
-    project: {
-        id: number;
-        name: string;
-        job_number: string | null;
-        location: string | null;
-        can_view_expenses?: boolean;
-    };
+    project: HeaderProject;
     documentation: {
         data: MediaItem[];
         stats?: { total: number; photos: number; videos: number };
@@ -35,37 +28,58 @@ interface Props {
     selectedMediaType: string | null;
 }
 
-const FILTERS = [
-    { value: null, label: 'Semua' },
-    { value: 'photo', label: 'Foto' },
-    { value: 'video', label: 'Video' },
-] as const;
+const NO_DATE = '__no_date__';
 
-const NO_DATE_KEY = '__no_date__';
-
-/** Kelompokkan per tanggal laporan — urutan kelompok mengikuti urutan kemunculan item (server sudah urut terbaru dulu). */
-function groupByDate(items: MediaItem[]): Map<string, MediaItem[]> {
+function groupByDate(items: MediaItem[]): [string, MediaItem[]][] {
     const groups = new Map<string, MediaItem[]>();
 
     for (const item of items) {
-        const key = item.report_date ?? NO_DATE_KEY;
-        const existing = groups.get(key);
-
-        if (existing) {
-            existing.push(item);
-        } else {
-            groups.set(key, [item]);
-        }
+        const key = item.report_date ?? NO_DATE;
+        groups.set(key, [...(groups.get(key) ?? []), item]);
     }
 
-    return groups;
+    return [...groups.entries()];
 }
 
-function formatDateHeader(dateKey: string): string {
-    if (dateKey === NO_DATE_KEY) return 'Tanpa tanggal';
-    const date = new Date(`${dateKey}T00:00:00`);
-    if (Number.isNaN(date.getTime())) return dateKey;
-    return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+function dateChip(key: string): string {
+    if (key === NO_DATE) {
+        return 'TANPA TANGGAL';
+    }
+
+    const d = new Date(`${key}T00:00:00`);
+
+    if (Number.isNaN(d.getTime())) {
+        return key;
+    }
+
+    return new Intl.DateTimeFormat('id-ID', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+    })
+        .format(d)
+        .replace(/\./g, '')
+        .toUpperCase();
+}
+
+function Thumb({ item }: { item: MediaItem }) {
+    const base = '/files/daily-report-media';
+    const [fallback, setFallback] = useState(!item.thumbnail_url);
+
+    return (
+        <img
+            src={
+                fallback ? `${base}/${item.id}` : `${base}/${item.id}/thumbnail`
+            }
+            alt={item.caption || item.work_item_label || item.file_name}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
+            onError={() => setFallback(true)}
+            className="block h-auto min-h-24 w-full object-cover"
+        />
+    );
 }
 
 export default function DocumentationIndex({
@@ -73,171 +87,150 @@ export default function DocumentationIndex({
     documentation,
     selectedMediaType,
 }: Props) {
+    const [lightbox, setLightbox] = useState<number | null>(null);
     const items = documentation?.data ?? [];
     const stats = documentation?.stats;
     const groups = groupByDate(items);
-
-    const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-
-    /*
-     * Penampil menavigasi seluruh berkas di halaman ini secara berurutan,
-     * menembus batas kelompok tanggal — menekan "berikutnya" di foto
-     * terakhir sebuah tanggal wajar dilanjutkan ke tanggal setelahnya,
-     * bukan berhenti. Maka indeksnya mengacu ke daftar rata `items`,
-     * sementara `groups` hanya mengatur tampilan gridnya.
-     */
     const lightboxItems: LightboxItem[] = items.map((m) => ({
         id: m.id,
-        caption: m.caption,
+        caption: m.caption || m.work_item_label,
         fileName: m.file_name,
-        isVideo: m.media_type !== 'photo',
+        isVideo: m.media_type === 'video',
     }));
-    const indexById = new Map(items.map((m, i) => [m.id, i]));
 
-    const baseUrl = `/projects/${project.id}/documentation`;
+    const filters = [
+        { value: null, label: 'Semua', n: stats?.total },
+        { value: 'photo', label: 'Foto', n: stats?.photos },
+        { value: 'video', label: 'Video', n: stats?.videos },
+    ];
 
-    function filterByMediaType(mediaType: string | null | undefined) {
+    const pick = (value: string | null) =>
         router.get(
-            baseUrl,
-            mediaType ? { media_type: mediaType } : {},
-            { preserveScroll: true },
+            `/projects/${project.id}/documentation`,
+            value ? { media_type: value } : {},
+            { preserveScroll: true, preserveState: true },
         );
-    }
 
     return (
         <>
             <Head title={`Dokumentasi — ${project.name}`} />
-            <div className="flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
-                <ProjectPageHeader project={project} />
+            <ProjectHeader project={project} active="documentation" />
 
-                <ProjectNavTabs projectId={project.id} active="documentation" showExpenses={project.can_view_expenses} />
+            {documentation === null && <ErpAlert />}
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
-                        Dokumentasi{stats ? ` — ${stats.total} berkas` : ''}
-                    </h2>
-
-                    <div className="flex w-full gap-1 rounded-xl border border-border bg-card p-1 shadow-xs sm:w-fit">
-                        {FILTERS.map((opt) => {
-                            const isActive =
-                                (selectedMediaType ?? null) === opt.value;
-
-                            return (
-                                <button
-                                    key={opt.label}
-                                    type="button"
-                                    aria-pressed={isActive}
-                                    onClick={() => filterByMediaType(opt.value)}
-                                    className={cn(
-                                        'flex-1 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex-none sm:px-4',
-                                        isActive
-                                            ? 'bg-primary text-primary-foreground shadow-xs'
-                                            : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
-                                    )}
-                                >
-                                    {opt.label}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-
-                {items.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
-                        <Images className="size-10 text-muted-foreground/40" />
-                        <p className="text-sm text-muted-foreground">
-                            Belum ada dokumentasi untuk proyek ini.
-                        </p>
-                    </div>
-                ) : (
-                    <>
-                        <div className="flex flex-col gap-8">
-                            {Array.from(groups.entries()).map(
-                                ([dateKey, media]) => (
-                                    <section
-                                        key={dateKey}
-                                        className="flex flex-col gap-3"
-                                    >
-                                        <h3 className="flex items-baseline gap-2 font-serif text-sm font-semibold text-foreground">
-                                            <span className="min-w-0 truncate">
-                                                {formatDateHeader(dateKey)}
-                                            </span>
-                                            <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">
-                                                {media.length}
-                                            </span>
-                                        </h3>
-                                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                                            {media.map((m) => (
-                                                <button
-                                                    key={m.id}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setLightboxIndex(
-                                                            indexById.get(
-                                                                m.id,
-                                                            ) ?? 0,
-                                                        )
-                                                    }
-                                                    className="group relative block aspect-square cursor-pointer overflow-hidden rounded-lg border border-border bg-muted transition duration-200 hover:border-primary/30 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                                                    title={
-                                                        m.caption ?? m.file_name
-                                                    }
-                                                >
-                                                    {m.media_type ===
-                                                    'photo' ? (
-                                                        <GalleryImage
-                                                            mediaId={m.id}
-                                                            alt={
-                                                                m.caption ||
-                                                                m.file_name
-                                                            }
-                                                            hasThumbnail={
-                                                                m.thumbnail_url !==
-                                                                null
-                                                            }
-                                                        />
-                                                    ) : (
-                                                        <div className="relative size-full bg-muted">
-                                                            {/* Tanpa `poster` — browser modern otomatis merender frame
-                                                                pertama sebagai preview begitu metadata termuat, jadi tiap
-                                                                video kelihatan beda satu sama lain (bukan kotak generik
-                                                                yang sama semua). `preload="metadata"` sengaja dipakai
-                                                                (bukan "auto") supaya cuma menarik metadata + frame awal,
-                                                                bukan seluruh berkas — grid ini bisa memuat puluhan video. */}
-                                                            {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-                                                            <video
-                                                                src={m.url}
-                                                                preload="metadata"
-                                                                muted
-                                                                playsInline
-                                                                className="size-full object-cover"
-                                                            />
-                                                            <div className="absolute inset-0 flex items-center justify-center bg-black/15">
-                                                                <PlayCircle className="size-8 text-white drop-shadow" />
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                    {m.work_item_label && (
-                                                        <span className="absolute inset-x-1.5 bottom-1.5 truncate rounded-md bg-background/85 px-1.5 py-0.5 text-[10px] font-medium text-foreground backdrop-blur-sm">
-                                                            {m.work_item_label}
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </section>
-                                ),
-                            )}
+            {documentation !== null && (
+                <>
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div className="flex flex-col gap-1">
+                            <h2 className="font-display text-[32px] font-extrabold tracking-[-0.03em]">
+                                Galeri lapangan
+                            </h2>
+                            <span className="text-sm text-dim">
+                                Dikelompokkan per tanggal pengambilan
+                            </span>
                         </div>
-                    </>
-                )}
-            </div>
+                        <div
+                            role="group"
+                            aria-label="Saring media"
+                            className="el-segs"
+                        >
+                            {filters.map((f) => (
+                                <button
+                                    key={f.label}
+                                    type="button"
+                                    onClick={() => pick(f.value)}
+                                    aria-pressed={selectedMediaType === f.value}
+                                    className="el-seg aria-pressed:!bg-brand"
+                                >
+                                    {f.label}
+                                    {f.n !== undefined && (
+                                        <span className="font-mono text-xs opacity-75">
+                                            {f.n}
+                                        </span>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {items.length === 0 ? (
+                        <EmptyState
+                            icon={Images}
+                            title="Belum ada foto atau video"
+                        >
+                            Dokumentasi dari laporan harian PM akan muncul di
+                            sini.
+                        </EmptyState>
+                    ) : (
+                        groups.map(([key, group]) => (
+                            <section
+                                key={key}
+                                className="flex flex-col gap-3.5"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <span
+                                        className={
+                                            key === NO_DATE
+                                                ? 'rounded-[10px] bg-line-strong px-3 py-[7px] font-mono text-xs font-bold tracking-[0.06em] whitespace-nowrap text-ink-2'
+                                                : 'rounded-[10px] bg-ink px-3 py-[7px] font-mono text-xs font-bold tracking-[0.06em] whitespace-nowrap text-bg'
+                                        }
+                                    >
+                                        {dateChip(key)}
+                                    </span>
+                                    <span className="h-px flex-1 bg-line" />
+                                    <span className="font-mono text-xs whitespace-nowrap text-dim">
+                                        {group.length} berkas
+                                    </span>
+                                </div>
+                                <div className="[column-gap:10px] [column-width:150px] sm:[column-width:200px]">
+                                    {group.map((m) => {
+                                        const index = items.indexOf(m);
+                                        const video = m.media_type === 'video';
+                                        const label =
+                                            m.caption || m.work_item_label;
+
+                                        return (
+                                            <button
+                                                key={m.id}
+                                                type="button"
+                                                onClick={() =>
+                                                    setLightbox(index)
+                                                }
+                                                aria-label={`${video ? 'Video' : 'Foto'}${label ? `: ${label}` : ''}`}
+                                                className="el-hatch group relative mb-2.5 block w-full cursor-zoom-in [break-inside:avoid] overflow-hidden rounded-2xl border border-line transition-[transform,border-color] duration-200 hover:-translate-y-[3px] hover:border-brand"
+                                            >
+                                                {video ? (
+                                                    <span className="grid aspect-video place-items-center">
+                                                        <span className="grid size-12 place-items-center rounded-full bg-brand text-bg">
+                                                            <Play
+                                                                className="size-[18px] fill-current"
+                                                                aria-hidden
+                                                            />
+                                                        </span>
+                                                    </span>
+                                                ) : (
+                                                    <Thumb item={m} />
+                                                )}
+                                                {label && (
+                                                    <span className="absolute inset-x-2 bottom-2 translate-y-1.5 rounded-lg bg-bg px-2 py-1.5 text-left font-mono text-[11px] text-ink opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                                                        {label}
+                                                    </span>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </section>
+                        ))
+                    )}
+                </>
+            )}
 
             <MediaLightbox
                 items={lightboxItems}
-                index={lightboxIndex}
-                onClose={() => setLightboxIndex(null)}
-                onNavigate={setLightboxIndex}
+                index={lightbox}
+                onClose={() => setLightbox(null)}
+                onNavigate={setLightbox}
             />
         </>
     );

@@ -13,7 +13,7 @@ class ExpenseController extends Controller
     {
         $erp = new ErpApiClient;
 
-        $projectData = $erp->project($project);
+        $projectData = $erp->projectWithProgress($project);
         abort_if($projectData === null, 404);
 
         // Opt-in per proyek — staf ERP yang menentukan, bukan portal. Kalau

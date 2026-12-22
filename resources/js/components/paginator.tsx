@@ -1,5 +1,4 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 interface Props {
     currentPage: number;
@@ -19,30 +18,28 @@ export function Paginator({ currentPage, lastPage, onNavigate }: Props) {
     }
 
     return (
-        <nav className="flex items-center justify-between gap-3 border-t border-border pt-4">
-            <Button
-                variant="outline"
-                size="sm"
-                className="shrink-0"
+        <nav className="flex items-center justify-between gap-3">
+            <button
+                type="button"
+                className="el-btn el-btn-out shrink-0"
                 disabled={currentPage <= 1}
                 onClick={() => onNavigate(currentPage - 1)}
             >
-                <ChevronLeft className="mr-1 size-3.5" />
+                <ChevronLeft className="size-4" aria-hidden />
                 Sebelumnya
-            </Button>
-            <span className="truncate text-xs text-muted-foreground tabular-nums">
-                Halaman {currentPage} dari {lastPage}
+            </button>
+            <span className="truncate font-mono text-xs text-dim tabular-nums">
+                {currentPage} / {lastPage}
             </span>
-            <Button
-                variant="outline"
-                size="sm"
-                className="shrink-0"
+            <button
+                type="button"
+                className="el-btn el-btn-out shrink-0"
                 disabled={currentPage >= lastPage}
                 onClick={() => onNavigate(currentPage + 1)}
             >
                 Berikutnya
-                <ChevronRight className="ml-1 size-3.5" />
-            </Button>
+                <ChevronRight className="size-4" aria-hidden />
+            </button>
         </nav>
     );
 }

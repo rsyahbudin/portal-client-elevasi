@@ -15,8 +15,11 @@ export default defineConfig({
                 bunny('Inter', {
                     weights: [400, 500, 600, 700],
                 }),
-                bunny('Source Serif 4', {
-                    weights: [500, 600, 700],
+                bunny('Bricolage Grotesque', {
+                    weights: [500, 600, 700, 800],
+                }),
+                bunny('JetBrains Mono', {
+                    weights: [400, 500, 700],
                 }),
             ],
         }),

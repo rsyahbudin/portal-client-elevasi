@@ -72,6 +72,50 @@ class ErpApiClient
         return $this->cachedGet("kurva_s_{$projectId}", "/projects/{$projectId}/kurva-s", self::CACHE_TTL_DETAIL);
     }
 
+    /** Progres fisik (%) dari Kurva S proyek, atau null bila belum ada data / ERP tidak menjawab. */
+    public function progressPct(int $projectId): ?float
+    {
+        $pct = $this->kurvaS($projectId)['summary']['physical_pct'] ?? null;
+
+        return $pct === null ? null : round((float) $pct, 1);
+    }
+
+    /** Data proyek + progres fisik (`progress_pct`) untuk kepala halaman proyek, atau null bila tidak ada. */
+    public function projectWithProgress(int $projectId): ?array
+    {
+        $project = $this->project($projectId);
+
+        return $project === null ? null : [...$project, 'progress_pct' => $this->progressPct($projectId)];
+    }
+
+    /** Laporan harian terkirim paling baru (ringkasan), atau null. */
+    public function latestReport(int $projectId): ?array
+    {
+        return $this->dailyReports($projectId)['data'][0] ?? null;
+    }
+
+    /**
+     * Semua laporan terkirim dalam satu bulan ("2026-12") untuk kalender — API ERP berhalaman 10, jadi halaman
+     * diambil sampai habis (maks 5 halaman = 50 laporan, lebih dari jumlah hari sebulan).
+     *
+     * @return array{data: list<array<string, mixed>>, available_months: list<string>}|null
+     */
+    public function monthReports(int $projectId, ?string $month): ?array
+    {
+        $first = $this->dailyReports($projectId, 1, $month);
+        if ($first === null) {
+            return null;
+        }
+
+        $rows = $first['data'] ?? [];
+        $last = min((int) ($first['last_page'] ?? 1), 5);
+        for ($page = 2; $page <= $last; $page++) {
+            $rows = [...$rows, ...($this->dailyReports($projectId, $page, $month)['data'] ?? [])];
+        }
+
+        return ['data' => $rows, 'available_months' => $first['available_months'] ?? []];
+    }
+
     public function documentation(int $projectId, ?string $mediaType = null): ?array
     {
         $query = http_build_query(array_filter(['media_type' => $mediaType]));

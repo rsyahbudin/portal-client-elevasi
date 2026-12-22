@@ -1,305 +1,406 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { Calculator, Megaphone, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Head, useForm } from '@inertiajs/react';
+import { Check, Megaphone } from 'lucide-react';
 import { useState } from 'react';
 import { CurrencyInput } from '@/components/currency-input';
+import { EmptyState, ErpAlert } from '@/components/el/states';
 import InputError from '@/components/input-error';
-import { InvestorNav } from '@/components/investor/investor-nav';
-import {
-    ReturnCalculator,
-    ReturnRuleInfo,
-} from '@/components/investor/return-calculator';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
 import type { ReturnRates } from '@/lib/investment-return';
-import { formatDateID, formatRupiah } from '@/lib/utils';
+import {
+    cn,
+    daysBetween,
+    formatDateShort,
+    formatRupiah,
+    formatRupiahShort,
+    isoDate,
+} from '@/lib/utils';
 import type { OfferRow } from '@/types';
+
+function timeLeft(o: OfferRow): { text: string; tone: string } {
+    if (!o.open) {
+        return { text: 'Ditutup', tone: 'text-dim' };
+    }
+
+    if (!o.closes_at) {
+        return { text: 'Tanpa batas', tone: 'text-ink' };
+    }
+
+    const d = daysBetween(isoDate(new Date()), o.closes_at.slice(0, 10));
+
+    if (d < 0) {
+        return { text: 'Lewat batas', tone: 'text-dim' };
+    }
+
+    if (d === 0) {
+        return { text: 'Hari terakhir', tone: 'text-danger-ink' };
+    }
+
+    return { text: `${d} hari lagi`, tone: d <= 3 ? 'text-warn' : 'text-ink' };
+}
 
 export default function InvestorOffers({
     offers,
-    rates,
     erpUnreachable,
 }: {
     offers: OfferRow[];
     rates: ReturnRates;
     erpUnreachable: boolean;
 }) {
-    const [interested, setInterested] = useState<OfferRow | null>(null);
-    const [calc, setCalc] = useState<number | null>(null);
+    const [selectedId, setSelectedId] = useState<number | null>(
+        () =>
+            (offers.find((o) => o.open && !o.my_response) ?? offers[0])?.id ??
+            null,
+    );
+    const cur = offers.find((o) => o.id === selectedId) ?? null;
+    const openCount = offers.filter((o) => o.open).length;
+    const answered = offers.filter((o) => o.my_response).length;
 
     return (
         <>
             <Head title="Penawaran Proyek" />
-            <div className="flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
-                <header>
-                    <h1 className="flex items-center gap-1 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
-                        Penawaran proyek <ReturnRuleInfo rates={rates} />
+
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex max-w-[640px] flex-col gap-2">
+                    <span className="font-mono text-xs tracking-[0.12em] text-brand">
+                        PELUANG INVESTASI
+                    </span>
+                    <h1 className="el-display text-[clamp(40px,5.4vw,72px)] leading-[0.92] tracking-[-0.045em]">
+                        Penawaran Proyek
                     </h1>
-                    <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-                        Proyek baru yang ditawarkan untuk investasi.
+                    <p className="text-[15px] leading-relaxed text-dim">
+                        Pilih penawaran, lalu sampaikan minat Anda. Jawaban bisa
+                        diubah selama penawaran dibuka.
                     </p>
-                </header>
-
-                <InvestorNav active="offers" />
-
-                {erpUnreachable && (
-                    <Alert variant="destructive">
-                        <AlertTitle>Data tidak bisa dimuat</AlertTitle>
-                        <AlertDescription>
-                            Coba muat ulang halaman beberapa saat lagi.
-                        </AlertDescription>
-                    </Alert>
-                )}
-
-                {offers.length === 0 && !erpUnreachable && (
-                    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
-                        <Megaphone className="size-10 text-muted-foreground/40" />
-                        <p className="font-medium">Belum ada penawaran</p>
-                        <p className="text-sm text-muted-foreground">
-                            Anda akan mendapat notifikasi saat ada proyek baru.
-                        </p>
-                    </div>
-                )}
-
-                <div className="grid gap-4 lg:grid-cols-2">
-                    {offers.map((o) => (
-                        <Card key={o.id}>
-                            <CardHeader className="pb-2">
-                                <CardTitle className="flex flex-wrap items-center gap-2 font-serif text-lg">
-                                    {o.title}
-                                    {!o.open && (
-                                        <Badge variant="secondary">
-                                            Ditutup
-                                        </Badge>
-                                    )}
-                                    {o.my_response && (
-                                        <Badge
-                                            variant={
-                                                o.my_response.interest ===
-                                                'interested'
-                                                    ? 'default'
-                                                    : 'outline'
-                                            }
-                                        >
-                                            {o.my_response.interest ===
-                                            'interested'
-                                                ? 'Anda berminat'
-                                                : 'Tidak berminat'}
-                                        </Badge>
-                                    )}
-                                </CardTitle>
-                                {o.project && (
-                                    <p className="text-xs text-muted-foreground">
-                                        Proyek: {o.project.name}
-                                    </p>
-                                )}
-                            </CardHeader>
-                            <CardContent className="space-y-3 text-sm">
-                                {o.description && (
-                                    <p className="whitespace-pre-line">
-                                        {o.description}
-                                    </p>
-                                )}
-                                <dl className="grid grid-cols-2 gap-2 text-xs">
-                                    {o.target_amount !== null && (
-                                        <Info
-                                            label="Target dana"
-                                            value={formatRupiah(
-                                                o.target_amount,
-                                            )}
-                                        />
-                                    )}
-                                    {o.min_amount !== null && (
-                                        <Info
-                                            label="Minimal investasi"
-                                            value={formatRupiah(o.min_amount)}
-                                        />
-                                    )}
-                                    {o.estimated_months !== null && (
-                                        <Info
-                                            label="Perkiraan lama"
-                                            value={`${o.estimated_months} bulan`}
-                                        />
-                                    )}
-                                    {o.closes_at && (
-                                        <Info
-                                            label="Batas jawab"
-                                            value={formatDateID(o.closes_at)}
-                                        />
-                                    )}
-                                </dl>
-                                {o.my_response?.interest === 'interested' &&
-                                    o.my_response.planned_amount !== null && (
-                                        <p className="text-xs text-muted-foreground">
-                                            Rencana investasi Anda:{' '}
-                                            {formatRupiah(
-                                                o.my_response.planned_amount,
-                                            )}
-                                        </p>
-                                    )}
-                                {calc === o.id && (
-                                    <div className="rounded-xl border border-border p-3">
-                                        <ReturnCalculator
-                                            rates={rates}
-                                            compact
-                                            defaultAmount={
-                                                o.min_amount || 100_000_000
-                                            }
-                                            defaultMonths={
-                                                o.estimated_months || 6
-                                            }
-                                        />
-                                    </div>
-                                )}
-                                <div className="flex flex-wrap gap-2">
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() =>
-                                            setCalc(calc === o.id ? null : o.id)
-                                        }
-                                    >
-                                        <Calculator className="mr-1 size-4" />{' '}
-                                        Simulasi
-                                    </Button>
-                                    {o.open && (
-                                        <>
-                                            <Button
-                                                size="sm"
-                                                onClick={() => setInterested(o)}
-                                            >
-                                                <ThumbsUp className="mr-1 size-4" />{' '}
-                                                Saya berminat
-                                            </Button>
-                                            <Button
-                                                size="sm"
-                                                variant="ghost"
-                                                onClick={() =>
-                                                    router.post(
-                                                        `/investor/penawaran/${o.id}/jawab`,
-                                                        {
-                                                            interest:
-                                                                'not_interested',
-                                                        },
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
-                                                    )
-                                                }
-                                            >
-                                                <ThumbsDown className="mr-1 size-4" />{' '}
-                                                Tidak berminat
-                                            </Button>
-                                        </>
-                                    )}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))}
                 </div>
+                {offers.length > 0 && (
+                    <span className="rounded-xl border border-line bg-surface px-3.5 py-2.5 font-mono text-xs text-ink-2">
+                        {openCount} DIBUKA · {answered} DIJAWAB
+                    </span>
+                )}
             </div>
-            {interested && (
-                <InterestDialog
-                    offer={interested}
-                    onClose={() => setInterested(null)}
-                />
+
+            {erpUnreachable && <ErpAlert />}
+
+            {!erpUnreachable && offers.length === 0 && (
+                <EmptyState icon={Megaphone} title="Belum ada penawaran">
+                    Penawaran proyek baru dari Elevasi akan muncul di sini dan
+                    dikirim lewat notifikasi.
+                </EmptyState>
+            )}
+
+            {offers.length > 0 && (
+                <div className="flex flex-wrap items-stretch gap-[18px]">
+                    <section
+                        aria-label="Daftar penawaran"
+                        className="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 self-start rounded-3xl border border-line bg-side p-2"
+                    >
+                        {offers.map((o) => {
+                            const sel = o.id === selectedId;
+                            const left = timeLeft(o);
+                            const ans = o.my_response?.interest;
+
+                            return (
+                                <button
+                                    key={o.id}
+                                    type="button"
+                                    aria-pressed={sel}
+                                    onClick={() => setSelectedId(o.id)}
+                                    className={cn(
+                                        'flex min-h-[72px] w-full items-center gap-3.5 rounded-2xl border-[1.5px] px-4 py-3.5 text-left transition-all',
+                                        sel
+                                            ? 'border-brand bg-[#1c1a10]'
+                                            : 'border-transparent hover:bg-surface-2',
+                                    )}
+                                >
+                                    <span
+                                        className={cn(
+                                            'size-2.5 flex-none rounded-full',
+                                            o.open
+                                                ? 'bg-brand'
+                                                : 'bg-[#3a3f47]',
+                                        )}
+                                    />
+                                    <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                                        <span className="text-[15px] font-bold">
+                                            {o.title}
+                                        </span>
+                                        <span className="font-mono text-[11px] text-dim">
+                                            {o.min_amount
+                                                ? `MIN ${formatRupiahShort(o.min_amount).toUpperCase()} · `
+                                                : ''}
+                                            {left.text.toUpperCase()}
+                                        </span>
+                                    </span>
+                                    {ans && (
+                                        <span
+                                            className={cn(
+                                                'rounded-full px-2 py-[3px] text-[10px] font-bold text-bg',
+                                                ans === 'interested'
+                                                    ? 'bg-success'
+                                                    : 'bg-ink',
+                                            )}
+                                        >
+                                            {ans === 'interested'
+                                                ? 'MINAT'
+                                                : 'TIDAK'}
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </section>
+
+                    {cur && <OfferDetail key={cur.id} offer={cur} />}
+                </div>
             )}
         </>
     );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="rounded-lg border border-border p-2">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="font-medium tabular-nums">{value}</dd>
-        </div>
-    );
-}
-
-function InterestDialog({
-    offer,
-    onClose,
-}: {
-    offer: OfferRow;
-    onClose: () => void;
-}) {
-    const { data, setData, post, processing, errors } = useForm({
-        interest: 'interested',
-        planned_amount:
-            offer.my_response?.planned_amount ?? offer.min_amount ?? 0,
-        note: offer.my_response?.note ?? '',
+function OfferDetail({ offer: o }: { offer: OfferRow }) {
+    const left = timeLeft(o);
+    const min = o.min_amount ?? 0;
+    const { data, setData, post, processing, errors, transform } = useForm({
+        interest: (o.my_response?.interest ?? '') as
+            '' | 'interested' | 'not_interested',
+        planned_amount: o.my_response?.planned_amount ?? min,
+        note: o.my_response?.note ?? '',
     });
+    const [editing, setEditing] = useState(
+        o.my_response?.interest === 'interested',
+    );
+    const belowMin = data.planned_amount < min || data.planned_amount <= 0;
+    const closed = !o.open;
+
+    const send = (interest: 'interested' | 'not_interested') => {
+        transform((d) => ({
+            ...d,
+            interest,
+            planned_amount: interest === 'interested' ? d.planned_amount : null,
+        }));
+        post(`/investor/penawaran/${o.id}/jawab`, { preserveScroll: true });
+    };
+
+    const answerText =
+        o.my_response?.interest === 'interested'
+            ? `Berminat${o.my_response.planned_amount ? ` · ${formatRupiah(o.my_response.planned_amount)}` : ''}`
+            : o.my_response
+              ? 'Tidak berminat'
+              : null;
 
     return (
-        <Dialog open onOpenChange={(o) => !o && onClose()}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Berminat: {offer.title}</DialogTitle>
-                    <DialogDescription>
-                        Belum mengikat — tim kami akan menghubungi Anda untuk
-                        MOU.
-                    </DialogDescription>
-                </DialogHeader>
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        post(`/investor/penawaran/${offer.id}/jawab`, {
-                            preserveScroll: true,
-                            onSuccess: onClose,
-                        });
-                    }}
-                    className="grid gap-4"
+        <section
+            aria-label="Detail penawaran"
+            className="flex min-w-0 flex-[999_1_460px] animate-in flex-col gap-6 rounded-[26px] border border-line bg-surface p-[clamp(20px,3vw,32px)] fade-in-0"
+        >
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <span className="font-mono text-xs text-dim">
+                    {o.project?.name ?? 'Proyek baru'}
+                </span>
+                <span
+                    className={cn(
+                        'rounded-full px-[11px] py-[5px] text-[11px] font-bold',
+                        o.open ? 'bg-brand text-bg' : 'bg-[#3a3f47] text-ink',
+                    )}
                 >
-                    <div className="grid gap-2">
-                        <Label htmlFor="planned_amount">
-                            Rencana nominal (opsional)
-                        </Label>
-                        <CurrencyInput
-                            id="planned_amount"
-                            value={data.planned_amount}
-                            onChange={(v) => setData('planned_amount', v)}
-                        />
+                    {o.open ? 'DIBUKA' : 'DITUTUP'}
+                </span>
+            </div>
+            <h2 className="font-display text-[clamp(34px,3.8vw,52px)] leading-[0.95] font-extrabold tracking-[-0.045em] break-words">
+                {o.title}
+            </h2>
+            {o.description && (
+                <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink-2">
+                    {o.description}
+                </p>
+            )}
+
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-px overflow-hidden rounded-[18px] bg-line">
+                <Cell
+                    label="Minimal nominal"
+                    value={o.min_amount ? formatRupiah(o.min_amount) : '—'}
+                    mono
+                />
+                {o.target_amount ? (
+                    <Cell
+                        label="Target dana"
+                        value={formatRupiah(o.target_amount)}
+                        mono
+                    />
+                ) : null}
+                <Cell
+                    label="Estimasi lama"
+                    value={
+                        o.estimated_months ? `${o.estimated_months} bulan` : '—'
+                    }
+                    mono
+                />
+                <Cell
+                    label="Batas waktu"
+                    value={o.closes_at ? formatDateShort(o.closes_at) : '—'}
+                    mono
+                />
+                <Cell
+                    label="Sisa waktu"
+                    value={left.text}
+                    className={left.tone}
+                />
+            </dl>
+
+            <div className="flex flex-col gap-3.5 border-t border-line pt-1.5">
+                {answerText && (
+                    <div className="flex items-center gap-2.5 pt-3.5 text-[15px]">
+                        <span className="grid size-[26px] place-items-center rounded-full bg-success text-bg">
+                            <Check
+                                className="size-3.5"
+                                strokeWidth={3}
+                                aria-hidden
+                            />
+                        </span>
+                        <span>
+                            Jawaban Anda: <strong>{answerText}</strong>
+                        </span>
+                    </div>
+                )}
+                <span className="pt-2 text-sm text-ink-2">
+                    Apakah Anda berminat ikut mendanai proyek ini?
+                </span>
+                <div className="flex flex-wrap gap-2.5">
+                    <button
+                        type="button"
+                        disabled={closed || processing}
+                        aria-pressed={editing}
+                        onClick={() => {
+                            setData('interest', 'interested');
+                            setEditing(true);
+                        }}
+                        className={cn(
+                            'min-h-14 flex-[1_1_160px] rounded-2xl border-[1.5px] text-base font-bold transition-all disabled:cursor-not-allowed disabled:opacity-40',
+                            editing
+                                ? 'border-brand bg-brand text-bg'
+                                : 'border-line-strong hover:border-brand hover:text-brand',
+                        )}
+                    >
+                        Berminat
+                    </button>
+                    <button
+                        type="button"
+                        disabled={closed || processing}
+                        aria-pressed={
+                            !editing &&
+                            o.my_response?.interest === 'not_interested'
+                        }
+                        onClick={() => {
+                            setEditing(false);
+                            send('not_interested');
+                        }}
+                        className={cn(
+                            'min-h-14 flex-[1_1_160px] rounded-2xl border-[1.5px] text-base font-bold transition-all disabled:cursor-not-allowed disabled:opacity-40',
+                            !editing &&
+                                o.my_response?.interest === 'not_interested'
+                                ? 'border-ink bg-ink text-bg'
+                                : 'border-line-strong hover:border-brand hover:text-brand',
+                        )}
+                    >
+                        Tidak berminat
+                    </button>
+                </div>
+
+                {editing && !closed && (
+                    <form
+                        className="flex animate-in flex-col gap-2 fade-in-0"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+
+                            if (!belowMin) {
+                                send('interested');
+                            }
+                        }}
+                    >
+                        <label
+                            htmlFor="plan"
+                            className="text-[13px] font-semibold text-ink-2"
+                        >
+                            Rencana nominal
+                            {min ? ` (minimal ${formatRupiah(min)})` : ''}
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                            <CurrencyInput
+                                id="plan"
+                                className="min-w-0 flex-[1_1_220px]"
+                                inputClassName="!min-h-14"
+                                value={data.planned_amount}
+                                onChange={(v) => setData('planned_amount', v)}
+                                invalid={belowMin}
+                            />
+                            <button
+                                type="submit"
+                                disabled={belowMin || processing}
+                                className="el-btn el-btn-pri !min-h-14 !rounded-[14px] !px-[22px]"
+                            >
+                                {processing && <Spinner />}
+                                Simpan jawaban
+                            </button>
+                        </div>
+                        {belowMin && min > 0 && (
+                            <span className="text-[13px] font-semibold text-danger-ink">
+                                Nominal di bawah minimal penawaran.
+                            </span>
+                        )}
                         <InputError
                             message={errors.planned_amount ?? errors.interest}
                         />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="offer_note">Catatan (opsional)</Label>
-                        <Textarea
+                        <label
+                            htmlFor="offer_note"
+                            className="pt-2 text-[13px] font-semibold text-ink-2"
+                        >
+                            Catatan{' '}
+                            <span className="font-normal text-dim">
+                                (opsional)
+                            </span>
+                        </label>
+                        <textarea
                             id="offer_note"
                             rows={2}
+                            className="el-field min-h-[72px] resize-y"
                             value={data.note}
                             onChange={(e) => setData('note', e.target.value)}
                         />
-                    </div>
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={onClose}
-                        >
-                            Batal
-                        </Button>
-                        <Button type="submit" disabled={processing}>
-                            {processing && <Spinner />}
-                            Kirim
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+                    </form>
+                )}
+                {closed && (
+                    <span className="text-[13px] text-dim">
+                        Penawaran sudah ditutup. Jawaban tidak bisa diubah.
+                    </span>
+                )}
+            </div>
+        </section>
+    );
+}
+
+function Cell({
+    label,
+    value,
+    mono,
+    className,
+}: {
+    label: string;
+    value: string;
+    mono?: boolean;
+    className?: string;
+}) {
+    return (
+        <div className="flex flex-col gap-1.5 bg-bg p-4">
+            <dt className="text-xs text-dim">{label}</dt>
+            <dd
+                className={cn(
+                    'text-base font-bold',
+                    mono && 'font-mono',
+                    className,
+                )}
+            >
+                {value}
+            </dd>
+        </div>
     );
 }
