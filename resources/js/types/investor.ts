@@ -54,6 +54,17 @@ export interface PayoutRow {
     rejected_reason: string | null;
 }
 
+/** Tahapan administrasi proyek dari ERP (pipeline + jenis & tanggal dokumen, tanpa nomor/nilai). */
+export interface AdministrationStep {
+    stage: string;
+    number: number;
+    label: string;
+    state: 'done' | 'current' | 'behind' | 'unfilled' | 'upcoming';
+    date: string | null;
+    note: string | null;
+    documents: { label: string; date: string | null }[];
+}
+
 export interface ProjectInfo {
     phase_label: string;
     closed: boolean;
@@ -70,6 +81,8 @@ export interface ProjectInfo {
         actual_pct: number | null;
     }[];
     report_count: number;
+    /** Kosong bila ERP belum versi yang mengirim tahapan. */
+    administration?: AdministrationStep[];
 }
 
 export interface OfferRow {

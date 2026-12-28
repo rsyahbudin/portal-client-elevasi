@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUp, Download } from 'lucide-react';
 import { useState } from 'react';
 import { ProgressRing } from '@/components/el/progress-ring';
 import { SCurve } from '@/components/el/s-curve';
+import { AdministrationSteps } from '@/components/investor/administration-steps';
 import { PayoutRequestDialog } from '@/components/investor/payout-request-dialog';
 import { PayoutStatusBadge } from '@/components/investor/payout-status-badge';
 import { Paginator } from '@/components/paginator';
@@ -339,6 +340,10 @@ export default function InvestorInvestment({
                     </div>
                 </div>
             </section>
+
+            {!!info.administration?.length && (
+                <AdministrationSteps steps={info.administration} />
+            )}
 
             <section className="flex flex-col gap-3">
                 <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">

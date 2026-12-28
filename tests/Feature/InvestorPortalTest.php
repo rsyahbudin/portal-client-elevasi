@@ -82,7 +82,7 @@ class InvestorPortalTest extends TestCase
     {
         Http::fake([
             '*/investor/investments/7/daily-reports*' => Http::response(['data' => [['id' => 5, 'report_date' => '2026-12-05', 'summary' => 'Bongkar', 'media_count' => 2]], 'current_page' => 1, 'last_page' => 1, 'total' => 1]),
-            '*/investor/investments/7' => Http::response(['investment' => $this->investmentRow(), 'payouts' => [], 'project' => ['phase_label' => 'Berjalan', 'closed' => false, 'stage_label' => 'Pelaksanaan', 'stage_number' => 9, 'total_stages' => 12, 'progress_pct' => 20, 'start_date' => null, 'end_date' => null, 'chart' => [], 'report_count' => 1]]),
+            '*/investor/investments/7' => Http::response(['investment' => $this->investmentRow(), 'payouts' => [], 'project' => ['phase_label' => 'Berjalan', 'closed' => false, 'stage_label' => 'Pelaksanaan', 'stage_number' => 9, 'total_stages' => 12, 'progress_pct' => 20, 'start_date' => null, 'end_date' => null, 'chart' => [], 'report_count' => 1, 'administration' => [['stage' => 'pengujian', 'number' => 8, 'label' => 'Pengujian', 'state' => 'upcoming', 'date' => null, 'note' => null, 'documents' => []]]]]),
             '*/investor/investments' => Http::response(['investments' => [$this->investmentRow()], 'totals' => ['running_principal' => 100000000, 'accrued_return' => 2000000, 'paid_total' => 0, 'active_count' => 1], 'open_offers' => 1]),
             '*/investor/calculator' => Http::response(['monthly_rate' => 2, 'max_rate' => 10]),
         ]);
@@ -98,7 +98,8 @@ class InvestorPortalTest extends TestCase
             ->component('investor/investment')
             ->where('reports.total', 1)
             ->where('rates.max_rate', 10)
-            ->where('projectInfo.stage_number', 9));
+            ->where('projectInfo.stage_number', 9)
+            ->where('projectInfo.administration.0.stage', 'pengujian'));
     }
 
     public function test_report_media_urls_point_to_portal_proxy(): void
