@@ -7,6 +7,7 @@ import {
     openNotification,
 } from '@/components/el/notifications';
 import { EmptyState, ErpAlert } from '@/components/el/states';
+import { PageTitle } from '@/components/investor/page-title';
 import { Paginator } from '@/components/paginator';
 import { cn } from '@/lib/utils';
 import type { NotificationRow } from '@/types';
@@ -30,15 +31,7 @@ export default function InvestorNotifications({
         <>
             <Head title="Notifikasi" />
 
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="flex flex-col gap-2">
-                    <span className="font-mono text-xs tracking-[0.12em] text-brand">
-                        KOTAK MASUK
-                    </span>
-                    <h1 className="el-display text-[clamp(40px,5.4vw,72px)] leading-[0.92] tracking-[-0.045em]">
-                        Notifikasi
-                    </h1>
-                </div>
+            <PageTitle title="Notifikasi">
                 {unread > 0 && (
                     <button
                         type="button"
@@ -48,7 +41,7 @@ export default function InvestorNotifications({
                         Tandai semua dibaca
                     </button>
                 )}
-            </div>
+            </PageTitle>
 
             {erpUnreachable && <ErpAlert />}
 

@@ -78,7 +78,10 @@ export function formatRupiahShort(value: number | null | undefined): string {
     const abs = Math.abs(v);
     const sign = v < 0 ? '-' : '';
     const fmt = (n: number) =>
-        new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(n);
+        // Dipotong, bukan dibulatkan: Rp 999.999.999 = "Rp 999,99 jt", bukan "1.000 jt".
+        new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(
+            Math.floor(n * 100 + 1e-6) / 100,
+        );
 
     if (abs >= 1_000_000_000) {
         return `${sign}Rp ${fmt(abs / 1_000_000_000)} M`;

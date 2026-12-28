@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CurrencyInput } from '@/components/currency-input';
 import { EmptyState, ErpAlert } from '@/components/el/states';
 import InputError from '@/components/input-error';
+import { PageTitle } from '@/components/investor/page-title';
 import { Spinner } from '@/components/ui/spinner';
 import type { ReturnRates } from '@/lib/investment-return';
 import {
@@ -59,25 +60,16 @@ export default function InvestorOffers({
         <>
             <Head title="Penawaran Proyek" />
 
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="flex max-w-[640px] flex-col gap-2">
-                    <span className="font-mono text-xs tracking-[0.12em] text-brand">
-                        PELUANG INVESTASI
-                    </span>
-                    <h1 className="el-display text-[clamp(40px,5.4vw,72px)] leading-[0.92] tracking-[-0.045em]">
-                        Penawaran Proyek
-                    </h1>
-                    <p className="text-[15px] leading-relaxed text-dim">
-                        Pilih penawaran, lalu sampaikan minat Anda. Jawaban bisa
-                        diubah selama penawaran dibuka.
-                    </p>
-                </div>
+            <PageTitle
+                title="Penawaran proyek"
+                tip="Pilih penawaran, lalu sampaikan minat Anda. Jawaban bisa diubah selama penawaran dibuka."
+            >
                 {offers.length > 0 && (
                     <span className="rounded-xl border border-line bg-surface px-3.5 py-2.5 font-mono text-xs text-ink-2">
                         {openCount} DIBUKA · {answered} DIJAWAB
                     </span>
                 )}
-            </div>
+            </PageTitle>
 
             {erpUnreachable && <ErpAlert />}
 
@@ -206,7 +198,7 @@ function OfferDetail({ offer: o }: { offer: OfferRow }) {
                     {o.open ? 'DIBUKA' : 'DITUTUP'}
                 </span>
             </div>
-            <h2 className="font-display text-[clamp(34px,3.8vw,52px)] leading-[0.95] font-extrabold tracking-[-0.045em] break-words">
+            <h2 className="font-display text-[clamp(26px,2.8vw,38px)] leading-none font-extrabold tracking-[-0.045em] break-words">
                 {o.title}
             </h2>
             {o.description && (
@@ -215,7 +207,7 @@ function OfferDetail({ offer: o }: { offer: OfferRow }) {
                 </p>
             )}
 
-            <dl className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-px overflow-hidden rounded-[18px] bg-line">
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-px overflow-hidden rounded-[18px] bg-line">
                 <Cell
                     label="Minimal nominal"
                     value={o.min_amount ? formatRupiah(o.min_amount) : '—'}
@@ -240,11 +232,13 @@ function OfferDetail({ offer: o }: { offer: OfferRow }) {
                     value={o.closes_at ? formatDateShort(o.closes_at) : '—'}
                     mono
                 />
-                <Cell
-                    label="Sisa waktu"
-                    value={left.text}
-                    className={left.tone}
-                />
+                {o.open && (
+                    <Cell
+                        label="Sisa waktu"
+                        value={left.text}
+                        className={left.tone}
+                    />
+                )}
             </dl>
 
             <div className="flex flex-col gap-3.5 border-t border-line pt-1.5">
@@ -262,50 +256,54 @@ function OfferDetail({ offer: o }: { offer: OfferRow }) {
                         </span>
                     </div>
                 )}
-                <span className="pt-2 text-sm text-ink-2">
-                    Apakah Anda berminat ikut mendanai proyek ini?
-                </span>
-                <div className="flex flex-wrap gap-2.5">
-                    <button
-                        type="button"
-                        disabled={closed || processing}
-                        aria-pressed={editing}
-                        onClick={() => {
-                            setData('interest', 'interested');
-                            setEditing(true);
-                        }}
-                        className={cn(
-                            'min-h-14 flex-[1_1_160px] rounded-2xl border-[1.5px] text-base font-bold transition-all disabled:cursor-not-allowed disabled:opacity-40',
-                            editing
-                                ? 'border-brand bg-brand text-bg'
-                                : 'border-line-strong hover:border-brand hover:text-brand',
-                        )}
-                    >
-                        Berminat
-                    </button>
-                    <button
-                        type="button"
-                        disabled={closed || processing}
-                        aria-pressed={
-                            !editing &&
-                            o.my_response?.interest === 'not_interested'
-                        }
-                        onClick={() => {
-                            setEditing(false);
-                            send('not_interested');
-                        }}
-                        className={cn(
-                            'min-h-14 flex-[1_1_160px] rounded-2xl border-[1.5px] text-base font-bold transition-all disabled:cursor-not-allowed disabled:opacity-40',
-                            !editing &&
-                                o.my_response?.interest === 'not_interested'
-                                ? 'border-ink bg-ink text-bg'
-                                : 'border-line-strong hover:border-brand hover:text-brand',
-                        )}
-                    >
-                        Tidak berminat
-                    </button>
-                </div>
-
+                {!closed && (
+                    <>
+                        <span className="pt-2 text-sm text-ink-2">
+                            Minat Anda
+                        </span>
+                        <div className="flex flex-wrap gap-2.5">
+                            <button
+                                type="button"
+                                disabled={processing}
+                                aria-pressed={editing}
+                                onClick={() => {
+                                    setData('interest', 'interested');
+                                    setEditing(true);
+                                }}
+                                className={cn(
+                                    'min-h-14 flex-[1_1_160px] rounded-2xl border-[1.5px] text-base font-bold transition-all disabled:cursor-not-allowed disabled:opacity-40',
+                                    editing
+                                        ? 'border-brand bg-brand text-bg'
+                                        : 'border-line-strong hover:border-brand hover:text-brand',
+                                )}
+                            >
+                                Berminat
+                            </button>
+                            <button
+                                type="button"
+                                disabled={processing}
+                                aria-pressed={
+                                    !editing &&
+                                    o.my_response?.interest === 'not_interested'
+                                }
+                                onClick={() => {
+                                    setEditing(false);
+                                    send('not_interested');
+                                }}
+                                className={cn(
+                                    'min-h-14 flex-[1_1_160px] rounded-2xl border-[1.5px] text-base font-bold transition-all disabled:cursor-not-allowed disabled:opacity-40',
+                                    !editing &&
+                                        o.my_response?.interest ===
+                                            'not_interested'
+                                        ? 'border-ink bg-ink text-bg'
+                                        : 'border-line-strong hover:border-brand hover:text-brand',
+                                )}
+                            >
+                                Tidak berminat
+                            </button>
+                        </div>
+                    </>
+                )}
                 {editing && !closed && (
                     <form
                         className="flex animate-in flex-col gap-2 fade-in-0"
@@ -370,7 +368,7 @@ function OfferDetail({ offer: o }: { offer: OfferRow }) {
                 )}
                 {closed && (
                     <span className="text-[13px] text-dim">
-                        Penawaran sudah ditutup. Jawaban tidak bisa diubah.
+                        Penawaran sudah ditutup.
                     </span>
                 )}
             </div>
@@ -395,7 +393,7 @@ function Cell({
             <dd
                 className={cn(
                     'text-base font-bold',
-                    mono && 'font-mono',
+                    mono && 'font-mono whitespace-nowrap',
                     className,
                 )}
             >

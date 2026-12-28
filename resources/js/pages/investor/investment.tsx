@@ -3,11 +3,11 @@ import { ArrowLeft, ArrowUp, Download } from 'lucide-react';
 import { useState } from 'react';
 import { ProgressRing } from '@/components/el/progress-ring';
 import { SCurve } from '@/components/el/s-curve';
+import { InfoTip } from '@/components/info-tip';
 import { AdministrationSteps } from '@/components/investor/administration-steps';
+import { PayoutHistory } from '@/components/investor/payout-history';
 import { PayoutRequestDialog } from '@/components/investor/payout-request-dialog';
-import { PayoutStatusBadge } from '@/components/investor/payout-status-badge';
 import { Paginator } from '@/components/paginator';
-import { Spinner } from '@/components/ui/spinner';
 import type { ReturnRates } from '@/lib/investment-return';
 import { reportTitle } from '@/lib/report';
 import {
@@ -52,6 +52,10 @@ const MON = [
     'DES',
 ];
 
+/** Persen satu desimal berkoma, sama di semua tempat (0,6% bukan 1%). */
+const pctText = (v: number) =>
+    new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(v);
+
 export default function InvestorInvestment({
     investment: inv,
     payouts,
@@ -63,8 +67,6 @@ export default function InvestorInvestment({
     const [cancelling, setCancelling] = useState<number | null>(null);
     const base = `/investor/investasi/${inv.id}`;
     const atMax = inv.rate >= rates.max_rate;
-    const blocks = Math.max(1, Math.round(rates.max_rate / rates.monthly_rate));
-    const filled = Math.min(blocks, Math.round(inv.rate / rates.monthly_rate));
     const canRequest = inv.status === 'active' && inv.available_principal > 0;
     const statusChip =
         inv.status === 'active'
@@ -128,19 +130,23 @@ export default function InvestorInvestment({
                 Semua investasi
             </Link>
 
-            <section className="flex flex-wrap items-center gap-[22px] rounded-[26px] border border-line bg-surface p-[22px]">
+            <section className="flex flex-wrap items-center gap-4 rounded-[26px] border border-line bg-surface p-4 sm:gap-[22px] sm:p-[22px]">
                 <ProgressRing
                     pct={(inv.rate / rates.max_rate) * 100}
                     label={`${+inv.rate.toFixed(2)}%`}
                     sub={`dari ${rates.max_rate}%`}
                     color={atMax ? 'var(--color-success)' : undefined}
                 />
-                <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1.5">
+                <div className="flex min-w-0 flex-[1_1_170px] flex-col gap-1.5 sm:flex-[1_1_260px]">
                     <div className="flex flex-wrap items-center gap-2.5">
                         <span className="font-mono text-xs text-dim">
                             {inv.mou_number ? `MOU ${inv.mou_number}` : 'MOU'}
                             {inv.issuer
                                 ? ` · ${inv.issuer.code ?? inv.issuer.name}`
+                                : ''}
+                            {` · mulai ${formatDateShort(inv.start_date)}`}
+                            {inv.end_date
+                                ? ` · berakhir ${formatDateShort(inv.end_date)}`
                                 : ''}
                         </span>
                         <span
@@ -156,26 +162,29 @@ export default function InvestorInvestment({
                             {statusChip}
                         </span>
                     </div>
-                    <h1 className="el-display text-[clamp(30px,3.6vw,46px)] leading-none break-words">
+                    <h1 className="el-display text-[clamp(22px,3vw,40px)] leading-none break-words">
                         {inv.project.name}
                     </h1>
                 </div>
-                <div className="flex flex-wrap gap-2.5">
+                <div className="flex w-full gap-2.5 sm:w-auto">
                     {inv.mou_url && (
                         <a
                             href={`/investor/files/${inv.id}/mou?inline=1`}
                             target="_blank"
                             rel="noreferrer"
-                            className="el-btn el-btn-out"
+                            className="el-btn el-btn-out max-sm:flex-1 max-sm:!px-3"
                         >
                             <Download className="size-[18px]" aria-hidden />
-                            Unduh MOU
+                            <span>
+                                <span className="max-sm:sr-only">Unduh </span>
+                                MOU
+                            </span>
                         </a>
                     )}
                     {canRequest && (
                         <button
                             type="button"
-                            className="el-btn el-btn-pri"
+                            className="el-btn el-btn-pri whitespace-nowrap max-sm:flex-[2] max-sm:!px-3"
                             onClick={() => setRequesting(true)}
                         >
                             <ArrowUp
@@ -189,55 +198,48 @@ export default function InvestorInvestment({
                 </div>
             </section>
 
-            <section className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-3.5">
-                <Stat
-                    label="Modal"
-                    value={formatRupiah(inv.amount)}
-                    hint={`mulai ${formatDateShort(inv.start_date)}`}
-                />
+            <section
+                aria-label="Ringkasan investasi"
+                className="grid grid-cols-2 gap-px overflow-hidden rounded-[24px] border border-line bg-line lg:grid-cols-4"
+            >
                 <Stat
                     label="Sisa modal"
                     value={formatRupiah(inv.remaining_principal)}
+                    hint={`dari ${formatRupiah(inv.amount)}`}
+                />
+                <Stat
+                    label="Imbal hasil berjalan"
+                    tip={`Yang belum dibayar, sampai hari ini. ${rates.monthly_rate}% per bulan berjalan, maksimal ${rates.max_rate}% per MOU.`}
+                    value={formatRupiah(inv.accrued_return - inv.paid_return)}
+                    valueClass="text-success"
+                />
+                <Stat
+                    label="Bisa ditarik"
+                    tip="Sisa modal dikurangi pengajuan yang sedang diproses."
+                    value={formatRupiah(inv.available_principal)}
                     hint={
                         inv.open_payouts
                             ? `${inv.open_payouts} pengajuan diproses`
-                            : inv.paid_principal > 0
-                              ? `ditarik ${formatRupiah(inv.paid_principal)}`
-                              : undefined
+                            : undefined
                     }
                 />
                 <Stat
-                    label="Imbal hasil sampai hari ini"
-                    value={`+${formatRupiah(inv.accrued_return)}`}
-                    valueClass="text-success"
-                    highlight
+                    label="Sudah dibayar"
+                    value={formatRupiah(inv.paid_principal + inv.paid_return)}
+                    hint={
+                        inv.paid_return
+                            ? `imbal ${formatRupiah(inv.paid_return)}`
+                            : undefined
+                    }
                 />
-                <div className="el-panel flex flex-col gap-2.5 !px-[22px] !py-5">
-                    <span className="text-[13px] text-dim">
-                        Persen bulan berjalan
-                    </span>
-                    <div className="flex items-center gap-3">
-                        <span className="font-display text-[34px] leading-[0.9] font-extrabold tracking-[-0.04em]">
-                            {+inv.rate.toFixed(2)}%
-                        </span>
-                        <div className="flex flex-1 gap-[3px]">
-                            {Array.from({ length: blocks }, (_, i) => (
-                                <span
-                                    key={i}
-                                    className={cn(
-                                        'h-2 flex-1 rounded-[3px]',
-                                        i < filled
-                                            ? atMax
-                                                ? 'bg-success'
-                                                : 'bg-brand'
-                                            : 'bg-line-strong',
-                                    )}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                </div>
             </section>
+
+            <PayoutHistory
+                payouts={payouts}
+                investmentId={inv.id}
+                cancelling={cancelling}
+                onCancel={cancel}
+            />
 
             <section className="el-panel flex flex-col gap-[22px]">
                 <div className="flex flex-wrap items-baseline justify-between gap-2.5">
@@ -276,7 +278,7 @@ export default function InvestorInvestment({
                                     Progres realisasi
                                 </span>
                                 <span className="font-display text-[44px] leading-[0.9] font-extrabold tracking-[-0.04em]">
-                                    {pct === null ? '—' : `${Math.round(pct)}%`}
+                                    {pct === null ? '—' : `${pctText(pct)}%`}
                                 </span>
                             </div>
                             <div className="relative h-2.5 overflow-hidden rounded-[5px] bg-line">
@@ -300,10 +302,9 @@ export default function InvestorInvestment({
                                             : 'text-warn',
                                     )}
                                 >
-                                    {diff >= 0
-                                        ? `+${diff}% di atas`
-                                        : `${diff}% di bawah`}{' '}
-                                    rencana ({Math.round(planNow!)}%)
+                                    {diff === 0
+                                        ? 'Sesuai rencana'
+                                        : `${pctText(Math.abs(diff))}% ${diff > 0 ? 'di atas' : 'di bawah'} rencana (${pctText(planNow!)}%)`}
                                 </span>
                             )}
                         </div>
@@ -331,9 +332,11 @@ export default function InvestorInvestment({
                                 <span className="text-[13px] text-ink-2">
                                     {left === null
                                         ? ''
-                                        : left >= 0
-                                          ? `Hari ini · sisa ${left} hari`
-                                          : `Melewati jadwal ${-left} hari`}
+                                        : pct !== null && pct >= 100
+                                          ? 'Pekerjaan selesai'
+                                          : left >= 0
+                                            ? `Hari ini · sisa ${left} hari`
+                                            : `Melewati jadwal ${-left} hari`}
                                 </span>
                             </div>
                         )}
@@ -344,149 +347,6 @@ export default function InvestorInvestment({
             {!!info.administration?.length && (
                 <AdministrationSteps steps={info.administration} />
             )}
-
-            <section className="flex flex-col gap-3">
-                <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">
-                    Riwayat penarikan
-                </h2>
-                {payouts.length === 0 ? (
-                    <p className="rounded-[20px] border-[1.5px] border-dashed border-line-strong p-6 text-center text-sm text-dim">
-                        Belum ada penarikan.
-                    </p>
-                ) : (
-                    <div className="overflow-x-auto rounded-[20px] border border-line">
-                        <table className="el-table min-w-[920px]">
-                            <thead>
-                                <tr>
-                                    <th scope="col" className="w-[12%]">
-                                        DIAJUKAN
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="w-[14%] !text-right"
-                                    >
-                                        NOMINAL
-                                    </th>
-                                    <th scope="col" className="w-[13%]">
-                                        STATUS
-                                    </th>
-                                    <th scope="col" className="w-[12%]">
-                                        JADWAL
-                                    </th>
-                                    <th scope="col" className="w-[12%]">
-                                        DIBAYAR
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="w-[14%] !text-right"
-                                    >
-                                        IMBAL HASIL DIBAYAR
-                                    </th>
-                                    <th scope="col" className="w-[23%]">
-                                        KETERANGAN
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {payouts.map((p) => (
-                                    <tr key={p.id}>
-                                        <td className="font-mono text-[13px] whitespace-nowrap">
-                                            {formatDateShort(p.requested_at)}
-                                        </td>
-                                        <td className="text-right font-mono font-bold whitespace-nowrap">
-                                            {formatRupiah(p.principal_amount)}
-                                        </td>
-                                        <td>
-                                            <PayoutStatusBadge
-                                                status={p.status}
-                                                label={p.status_label}
-                                            />
-                                        </td>
-                                        <td
-                                            className={cn(
-                                                'font-mono text-[13px] whitespace-nowrap',
-                                                !p.scheduled_date && 'text-dim',
-                                            )}
-                                        >
-                                            {p.scheduled_date
-                                                ? formatDateShort(
-                                                      p.scheduled_date,
-                                                  )
-                                                : '—'}
-                                        </td>
-                                        <td
-                                            className={cn(
-                                                'font-mono text-[13px] whitespace-nowrap',
-                                                !p.paid_at && 'text-dim',
-                                            )}
-                                        >
-                                            {p.paid_at
-                                                ? formatDateShort(p.paid_at)
-                                                : '—'}
-                                        </td>
-                                        <td
-                                            className={cn(
-                                                'text-right font-mono whitespace-nowrap',
-                                                p.status !== 'paid' &&
-                                                    'text-dim',
-                                            )}
-                                        >
-                                            {p.status === 'paid'
-                                                ? `${formatRupiah(p.return_amount)} (${p.return_rate}%)`
-                                                : '—'}
-                                        </td>
-                                        <td>
-                                            <div className="flex flex-col items-start gap-1.5">
-                                                {p.status === 'requested' && (
-                                                    <button
-                                                        type="button"
-                                                        className="el-mini el-mini-danger"
-                                                        disabled={
-                                                            cancelling === p.id
-                                                        }
-                                                        onClick={() =>
-                                                            cancel(p)
-                                                        }
-                                                    >
-                                                        {cancelling ===
-                                                            p.id && <Spinner />}
-                                                        Batalkan pengajuan
-                                                    </button>
-                                                )}
-                                                {p.has_proof && (
-                                                    <a
-                                                        href={`/investor/files/${inv.id}/penarikan/${p.id}/bukti?inline=1`}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className="el-mini"
-                                                    >
-                                                        Bukti transfer ↗
-                                                    </a>
-                                                )}
-                                                {p.status === 'cancelled' && (
-                                                    <span className="text-[13px] text-dim">
-                                                        Dibatalkan
-                                                    </span>
-                                                )}
-                                                {p.rejected_reason && (
-                                                    <span className="text-[13px] text-ink-2">
-                                                        {p.rejected_reason}
-                                                    </span>
-                                                )}
-                                                {p.note && (
-                                                    <span className="text-xs text-dim">
-                                                        Catatan: {p.note}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </section>
 
             <section className="el-panel flex flex-col">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
@@ -565,28 +425,26 @@ export default function InvestorInvestment({
 
 function Stat({
     label,
+    tip,
     value,
     hint,
     valueClass,
-    highlight,
 }: {
     label: string;
+    tip?: string;
     value: string;
     hint?: string;
     valueClass?: string;
-    highlight?: boolean;
 }) {
     return (
-        <div
-            className={cn(
-                'el-panel flex flex-col gap-2.5 !px-[22px] !py-5',
-                highlight && '!border-brand',
-            )}
-        >
-            <span className="text-[13px] text-dim">{label}</span>
+        <div className="flex min-w-0 flex-col gap-1.5 bg-surface p-4 sm:px-[22px] sm:py-5">
+            <span className="flex min-h-5 items-center gap-1 text-xs whitespace-nowrap text-dim sm:text-[13px]">
+                {label}
+                {tip && <InfoTip>{tip}</InfoTip>}
+            </span>
             <span
                 className={cn(
-                    'font-mono text-[22px] font-bold break-words',
+                    'font-mono text-[15px] font-bold whitespace-nowrap sm:text-xl',
                     valueClass,
                 )}
             >

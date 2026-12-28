@@ -6,6 +6,15 @@ import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import type { PortalShared } from '@/types';
 
+/** Menu investor di HP digeser menyamping: tab yang aktif selalu terlihat. */
+function showActive(el: Element | null) {
+    const nav = el?.closest('nav');
+
+    if (el instanceof HTMLElement && nav) {
+        nav.scrollLeft = el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2;
+    }
+}
+
 function logout() {
     router.post('/logout', {}, { onFinish: () => router.flushAll() });
 }
@@ -140,6 +149,7 @@ function InvestorSidebar({ portal, path }: { portal: PortalShared; path: string 
                             key={item.href}
                             href={item.href}
                             prefetch
+                            ref={active ? showActive : undefined}
                             className="el-navi flex-none"
                             aria-current={active ? 'page' : undefined}
                         >

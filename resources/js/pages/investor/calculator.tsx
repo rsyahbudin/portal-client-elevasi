@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { CurrencyInput } from '@/components/currency-input';
+import { PageTitle } from '@/components/investor/page-title';
 import { returnSchedule } from '@/lib/investment-return';
 import type { ReturnRates } from '@/lib/investment-return';
 import { cn, formatRupiah } from '@/lib/utils';
@@ -22,25 +23,10 @@ export default function InvestorCalculator({ rates }: { rates: ReturnRates }) {
         <>
             <Head title="Kalkulator Imbal Hasil" />
 
-            <div className="flex max-w-[680px] flex-col gap-2">
-                <span className="font-mono text-xs tracking-[0.12em] text-brand">
-                    SIMULASI
-                </span>
-                <h1 className="el-display text-[clamp(40px,5.4vw,72px)] leading-[0.92] tracking-[-0.045em]">
-                    Kalkulator imbal hasil
-                </h1>
-                <p className="text-[15px] leading-relaxed text-dim">
-                    Aturan saat ini:{' '}
-                    <strong className="text-ink">
-                        {rates.monthly_rate}% per bulan berjalan
-                    </strong>
-                    , maksimal{' '}
-                    <strong className="text-ink">
-                        {rates.max_rate}% per MOU
-                    </strong>
-                    .
-                </p>
-            </div>
+            <PageTitle
+                title="Kalkulator imbal hasil"
+                tip={`${rates.monthly_rate}% per bulan berjalan, maksimal ${rates.max_rate}% per MOU.`}
+            />
 
             <div className="flex flex-wrap items-stretch gap-[18px]">
                 <section
@@ -60,12 +46,12 @@ export default function InvestorCalculator({ rates }: { rates: ReturnRates }) {
                             onChange={setAmount}
                             inputClassName="!min-h-[62px] !rounded-2xl !pl-14 !text-2xl"
                         />
-                        <div className="flex flex-wrap gap-2">
+                        <div className="grid grid-cols-4 gap-2">
                             {QUICK.map((q) => (
                                 <button
                                     key={q.label}
                                     type="button"
-                                    className="el-qchip"
+                                    className="el-qchip !px-0"
                                     onClick={() => setAmount(q.v)}
                                 >
                                     {q.label}
@@ -105,8 +91,7 @@ export default function InvestorCalculator({ rates }: { rates: ReturnRates }) {
                         </div>
                     </div>
                     <div className="mt-auto rounded-[14px] border border-line bg-bg px-4 py-3.5 text-[13px] leading-[1.55] text-dim">
-                        Hasil ini simulasi. Angka resmi mengikuti MOU dan data
-                        ERP Elevasi.
+                        Simulasi. Angka resmi mengikuti MOU.
                     </div>
                 </section>
 

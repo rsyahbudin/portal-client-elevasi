@@ -2,6 +2,8 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, Wallet } from 'lucide-react';
 import { NotificationBell } from '@/components/el/notifications';
 import { EmptyState, ErpAlert } from '@/components/el/states';
+import { InfoTip } from '@/components/info-tip';
+import { PageTitle } from '@/components/investor/page-title';
 import type { ReturnRates } from '@/lib/investment-return';
 import {
     cn,
@@ -78,6 +80,43 @@ function MonthBlocks({
     );
 }
 
+function Total({
+    label,
+    tip,
+    value,
+    plus,
+    className,
+}: {
+    label: string;
+    tip: string;
+    value: number;
+    plus?: boolean;
+    className?: string;
+}) {
+    return (
+        <div className="flex min-w-0 flex-col justify-between gap-4 bg-surface p-4 sm:p-6">
+            <span className="flex items-center gap-1 text-xs whitespace-nowrap text-dim sm:text-sm">
+                {label}
+                <InfoTip>{tip}</InfoTip>
+            </span>
+            <div className="flex flex-col gap-2">
+                <span
+                    className={cn(
+                        'font-display text-[clamp(24px,2.8vw,40px)] leading-none font-extrabold tracking-[-0.04em] whitespace-nowrap',
+                        className,
+                    )}
+                >
+                    {plus && value > 0 ? '+' : ''}
+                    {formatRupiahShort(value)}
+                </span>
+                <span className="font-mono text-xs text-dim">
+                    {formatRupiah(value)}
+                </span>
+            </div>
+        </div>
+    );
+}
+
 export default function InvestorHome({
     investments,
     totals,
@@ -88,73 +127,59 @@ export default function InvestorHome({
     erpUnreachable,
 }: Props) {
     const { portal } = usePage<{ portal: PortalShared }>().props;
+    // Hanya yang belum dibayar; `totals.accrued_return` dari ERP ikut menghitung yang sudah dibayar.
+    const runningReturn = investments
+        .filter((i) => i.status === 'active')
+        .reduce((t, i) => t + i.accrued_return - i.paid_return, 0);
     const firstName = portal?.viewer_name?.split(' ')[0];
 
     return (
         <>
             <Head title="Investasi Anda" />
 
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="flex flex-col gap-2">
-                    <span className="text-[15px] text-dim">
-                        Selamat datang kembali
-                        {firstName ? `, ${firstName}` : ''}
-                    </span>
-                    <h1 className="el-display text-[clamp(40px,5.4vw,72px)] leading-[0.92] tracking-[-0.045em]">
-                        Investasi Anda
-                    </h1>
-                </div>
+            <PageTitle
+                kicker={firstName ? `Halo, ${firstName}` : undefined}
+                title="Investasi Anda"
+            >
                 <NotificationBell
                     items={recentNotifications}
                     unread={portal?.unread ?? 0}
                 />
-            </div>
+            </PageTitle>
 
             {erpUnreachable && <ErpAlert />}
 
             {totals && (
                 <section
                     aria-label="Ringkasan"
-                    className="flex flex-wrap items-stretch overflow-hidden rounded-[26px] border border-line"
+                    className="grid grid-cols-2 gap-px overflow-hidden rounded-[26px] border border-line bg-line lg:grid-cols-[2fr_1.2fr_1.2fr]"
                 >
-                    <div className="flex flex-[2_1_300px] flex-col justify-between gap-[26px] bg-brand p-[26px] text-bg">
+                    <div className="col-span-2 flex flex-col justify-between gap-4 bg-brand p-5 text-bg sm:p-6 lg:col-span-1">
                         <span className="text-sm font-semibold">
-                            Modal berjalan
+                            Sisa modal
                         </span>
                         <div className="flex flex-col gap-2">
-                            <span className="font-display text-[clamp(48px,5.6vw,84px)] leading-[0.85] font-extrabold tracking-[-0.05em]">
+                            <span className="font-display text-[clamp(44px,4.8vw,68px)] leading-[0.9] font-extrabold tracking-[-0.05em]">
                                 {formatRupiahShort(totals.running_principal)}
                             </span>
                             <span className="font-mono text-xs">
-                                {formatRupiah(totals.running_principal)} · di{' '}
-                                {totals.active_count} MOU
+                                {formatRupiah(totals.running_principal)} ·{' '}
+                                {totals.active_count} MOU berjalan
                             </span>
                         </div>
                     </div>
-                    <div className="flex flex-[1_1_220px] flex-col justify-between gap-[26px] border-line bg-surface p-[26px] min-[560px]:border-r">
-                        <span className="text-sm text-dim">
-                            Imbal hasil berjalan
-                        </span>
-                        <div className="flex flex-col gap-2">
-                            <span className="font-display text-[clamp(34px,3.4vw,48px)] leading-[0.9] font-extrabold tracking-[-0.04em] text-success">
-                                +{formatRupiahShort(totals.accrued_return)}
-                            </span>
-                            <span className="font-mono text-xs text-dim">
-                                {formatRupiah(totals.accrued_return)}
-                            </span>
-                        </div>
-                    </div>
-                    <div className="flex flex-[1_1_180px] flex-col justify-between gap-[26px] border-t border-line bg-surface p-[26px] min-[560px]:border-t-0">
-                        <span className="text-sm text-dim">
-                            Jumlah investasi
-                        </span>
-                        <span className="font-display text-[clamp(34px,3.4vw,48px)] leading-[0.9] font-extrabold tracking-[-0.04em]">
-                            {investments.length}{' '}
-                            <span className="text-lg tracking-normal text-dim">
-                                MOU
-                            </span>
-                        </span>
-                    </div>
+                    <Total
+                        label="Imbal hasil berjalan"
+                        tip={`Yang belum dibayar, sampai hari ini. ${rates.monthly_rate}% per bulan berjalan, maksimal ${rates.max_rate}% per MOU.`}
+                        value={runningReturn}
+                        className="text-success"
+                        plus
+                    />
+                    <Total
+                        label="Sudah dibayar"
+                        tip="Modal yang dikembalikan + imbal hasil yang sudah ditransfer ke Anda."
+                        value={totals.paid_total}
+                    />
                 </section>
             )}
 
@@ -207,7 +232,11 @@ export default function InvestorHome({
                                                 {inv.project.name}
                                             </span>
                                             <span className="font-mono text-xs text-dim">
-                                                {formatRupiahShort(inv.amount)}
+                                                {formatRupiahShort(
+                                                    inv.status === 'active'
+                                                        ? inv.remaining_principal
+                                                        : inv.amount,
+                                                )}
                                                 {inv.mou_number
                                                     ? ` · ${inv.mou_number}`
                                                     : ''}
@@ -241,14 +270,27 @@ export default function InvestorHome({
                                                 </span>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-3.5">
-                                            <span
-                                                className={cn(
-                                                    'font-display text-[34px] font-extrabold tracking-[-0.04em]',
-                                                    tone,
-                                                )}
-                                            >
-                                                {+inv.rate.toFixed(2)}%
+                                        <div className="flex flex-1 items-center justify-between gap-3.5 lg:flex-none">
+                                            <span className="flex flex-col lg:w-[130px] lg:items-end">
+                                                <span
+                                                    className={cn(
+                                                        'font-display text-[26px] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap',
+                                                        tone,
+                                                    )}
+                                                >
+                                                    +
+                                                    {formatRupiahShort(
+                                                        inv.status === 'active'
+                                                            ? inv.accrued_return -
+                                                                  inv.paid_return
+                                                            : inv.paid_return,
+                                                    )}
+                                                </span>
+                                                <span className="text-xs text-dim">
+                                                    {inv.status === 'active'
+                                                        ? 'imbal hasil berjalan'
+                                                        : 'imbal hasil dibayar'}
+                                                </span>
                                             </span>
                                             <span className="grid size-10 place-items-center rounded-xl bg-[#23262c] transition-all group-hover:bg-brand group-hover:text-bg">
                                                 <ArrowRight
@@ -310,10 +352,6 @@ export default function InvestorHome({
                             <span className="el-label">Kalkulator</span>
                             <span className="font-display text-[26px] leading-[1.02] font-extrabold tracking-[-0.03em]">
                                 Simulasi imbal hasil
-                            </span>
-                            <span className="text-sm leading-normal text-dim">
-                                Masukkan nominal dan lama investasi untuk
-                                melihat keuntungan per bulan.
                             </span>
                             <span className="font-bold text-brand">
                                 Buka kalkulator →

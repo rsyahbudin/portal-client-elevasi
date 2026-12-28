@@ -16,7 +16,9 @@ return null;
     const actual = actualIdx.map((i) => `${x(i)},${y(points[i].actual_pct!)}`).join(' ');
     const area = lastIdx >= 0 ? `${x(actualIdx[0])},${H} ${actual} ${x(lastIdx)},${H}` : '';
     const last = lastIdx >= 0 ? points[lastIdx] : null;
-    const labelIdx = [0, lastIdx > 0 && lastIdx < n - 1 ? lastIdx : -1, n - 1].filter((i, k, arr) => i >= 0 && arr.indexOf(i) === k);
+    // Label tengah dilewati bila terlalu dekat ujung (bertumpuk di HP).
+    const mid = lastIdx > n * 0.2 && lastIdx < n * 0.8 ? lastIdx : -1;
+    const labelIdx = [0, mid, n - 1].filter((i, k, arr) => i >= 0 && arr.indexOf(i) === k);
 
     return (
         <figure className="m-0 flex min-w-0 flex-col gap-3">
@@ -31,7 +33,7 @@ return null;
                 </span>
             </div>
             <svg
-                viewBox={`0 0 ${W} 260`}
+                viewBox={`0 0 ${W} 234`}
                 role="img"
                 aria-label={last ? `Kurva S: realisasi ${last.actual_pct} persen, rencana ${last.planned_pct} persen pada ${last.week_label}` : 'Kurva S rencana'}
                 className="block h-auto w-full"
@@ -50,14 +52,24 @@ return null;
                         <circle cx={x(lastIdx)} cy={y(last.actual_pct!)} r="7" fill="#0C0D0F" stroke="#FFD23F" strokeWidth="3.5" />
                     </>
                 )}
-                <g fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#9BA1AA">
-                    {labelIdx.map((i) => (
-                        <text key={i} x={Math.min(Math.max(x(i), 4), W - 4)} y="252" textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>
-                            {points[i].week_label}
-                        </text>
-                    ))}
-                </g>
             </svg>
+            <div className="relative -mt-1 h-4 font-mono text-[11px] text-dim">
+                {labelIdx.map((i) => (
+                    <span
+                        key={i}
+                        className="absolute whitespace-nowrap"
+                        style={
+                            i === 0
+                                ? { left: 0 }
+                                : i === n - 1
+                                  ? { right: 0 }
+                                  : { left: `${(x(i) / W) * 100}%`, transform: 'translateX(-50%)' }
+                        }
+                    >
+                        {points[i].week_label}
+                    </span>
+                ))}
+            </div>
         </figure>
     );
 }

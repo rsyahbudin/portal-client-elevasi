@@ -1,5 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
+import { PageTitle } from '@/components/investor/page-title';
 import { Spinner } from '@/components/ui/spinner';
 
 interface Investor {
@@ -46,14 +47,7 @@ export default function InvestorAccount({
         <>
             <Head title="Akun" />
 
-            <div className="flex flex-col gap-2">
-                <span className="font-mono text-xs tracking-[0.12em] text-brand">
-                    PENGATURAN
-                </span>
-                <h1 className="el-display text-[clamp(40px,5.4vw,72px)] leading-[0.92] tracking-[-0.045em]">
-                    Akun &amp; password
-                </h1>
-            </div>
+            <PageTitle title="Akun & password" />
 
             <div className="flex flex-wrap items-start gap-[18px]">
                 {investor && (
