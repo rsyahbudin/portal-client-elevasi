@@ -7,6 +7,8 @@ export type PortalShared = {
     scope: 'project' | 'work_site' | null;
     label: string | null;
     viewer_name: string | null;
+    /** Masuk dengan password sementara dari Elevasi: wajib diganti dulu. */
+    must_change_password?: boolean;
     /** Sidebar klien: proyek dalam cakupan PIN + progres fisik (null untuk investor). */
     projects:
         | { id: number; name: string; pct: number | null; done: boolean }[]

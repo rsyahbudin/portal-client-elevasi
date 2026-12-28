@@ -149,7 +149,7 @@ export function PayoutRequestDialog({
                             </div>
                             <div className="flex justify-between gap-3">
                                 <span className="text-dim">
-                                    Perkiraan imbal hasil bila dibayar hari ini
+                                    Perkiraan hak bagi hasil bila dibayar hari ini
                                 </span>
                                 <span className="font-mono font-bold text-success">
                                     +{formatRupiah(estimate)}

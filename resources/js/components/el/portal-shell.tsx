@@ -131,7 +131,7 @@ function InvestorSidebar({ portal, path }: { portal: PortalShared; path: string 
                 <Avatar name={name} />
                 <span className="flex min-w-0 flex-col">
                     <span className="truncate font-bold">{name || 'Investor'}</span>
-                    <span className="text-xs text-dim">{portal.investor?.active_count ?? 0} MOU aktif</span>
+                    <span className="text-xs text-dim">{portal.must_change_password ? 'Ganti password dulu' : `${portal.investor?.active_count ?? 0} MOU aktif`}</span>
                 </span>
             </div>
 
@@ -139,7 +139,7 @@ function InvestorSidebar({ portal, path }: { portal: PortalShared; path: string 
                 aria-label="Navigasi"
                 className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] nav:mx-0 nav:flex-col nav:overflow-visible nav:px-0"
             >
-                {INVESTOR_NAV.map((item) => {
+                {(portal.must_change_password ? [] : INVESTOR_NAV).map((item) => {
                     const active = item.match ? item.match(path) : path.startsWith(item.href);
                     const count = item.badge ? counts[item.badge] : 0;
                     const Icon = item.icon;

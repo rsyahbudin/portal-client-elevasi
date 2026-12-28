@@ -1,7 +1,8 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { PageTitle } from '@/components/investor/page-title';
 import { Spinner } from '@/components/ui/spinner';
+import type { PortalShared } from '@/types';
 
 interface Investor {
     name: string;
@@ -17,6 +18,9 @@ export default function InvestorAccount({
 }: {
     investor: Investor | null;
 }) {
+    // Masuk dengan password awal dari Elevasi: halaman ini hanya berisi form ganti password.
+    const mustChange = usePage<{ portal: PortalShared }>().props.portal
+        .must_change_password;
     const { data, setData, put, processing, errors, reset } = useForm({
         current_password: '',
         password: '',
@@ -45,12 +49,14 @@ export default function InvestorAccount({
 
     return (
         <>
-            <Head title="Akun" />
+            <Head title={mustChange ? 'Buat password' : 'Akun'} />
 
-            <PageTitle title="Akun & password" />
+            <PageTitle
+                title={mustChange ? 'Buat password Anda' : 'Akun & password'}
+            />
 
             <div className="flex flex-wrap items-start gap-[18px]">
-                {investor && (
+                {investor && !mustChange && (
                     <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-5 rounded-[26px] border border-line bg-surface p-[clamp(20px,3vw,26px)]">
                         <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">
                             Data investor
@@ -70,14 +76,25 @@ export default function InvestorAccount({
                     </section>
                 )}
 
-                <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-5 rounded-[26px] border border-line bg-surface p-[clamp(20px,3vw,26px)]">
-                    <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">
-                        Ganti password
-                    </h2>
+                <section className={`flex min-w-0 flex-[1_1_320px] flex-col gap-5 rounded-[26px] border border-line bg-surface p-[clamp(20px,3vw,26px)] ${mustChange ? 'max-w-[480px]' : ''}`}>
+                    {mustChange ? (
+                        <p className="text-[15px] text-ink-2">
+                            Password dari Elevasi hanya sementara. Buat password
+                            sendiri, minimal 8 karakter.
+                        </p>
+                    ) : (
+                        <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">
+                            Ganti password
+                        </h2>
+                    )}
                     <form onSubmit={submit} className="flex flex-col gap-4">
                         <Field
                             id="current_password"
-                            label="Password saat ini"
+                            label={
+                                mustChange
+                                    ? 'Password sementara dari Elevasi'
+                                    : 'Password saat ini'
+                            }
                             autoComplete="current-password"
                             value={data.current_password}
                             onChange={(v) => setData('current_password', v)}

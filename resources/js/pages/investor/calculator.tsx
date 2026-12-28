@@ -21,11 +21,11 @@ export default function InvestorCalculator({ rates }: { rates: ReturnRates }) {
 
     return (
         <>
-            <Head title="Kalkulator Imbal Hasil" />
+            <Head title="Kalkulator Hak Bagi Hasil" />
 
             <PageTitle
-                title="Kalkulator imbal hasil"
-                tip={`${rates.monthly_rate}% per bulan berjalan, maksimal ${rates.max_rate}% per MOU.`}
+                title="Kalkulator hak bagi hasil"
+                tip={`Aturan bawaan: ${rates.monthly_rate}% per bulan berjalan, maksimal ${rates.max_rate}%. Persen MOU Anda bisa berbeda.`}
             />
 
             <div className="flex flex-wrap items-stretch gap-[18px]">
@@ -120,7 +120,7 @@ export default function InvestorCalculator({ rates }: { rates: ReturnRates }) {
 
                     <div
                         role="img"
-                        aria-label="Persen imbal hasil per bulan"
+                        aria-label="Persen hak bagi hasil per bulan"
                         className="flex h-[120px] gap-1.5 border-b border-line pb-1.5"
                     >
                         {rows.map((r) => (

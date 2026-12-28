@@ -82,16 +82,16 @@ bahasa.
 ## Portal Investor
 
 ### 1. Beranda — Investasi
-- Kartu ringkasan: modal berjalan, imbal hasil berjalan, jumlah investasi.
-- Daftar investasi per MOU: proyek, nominal, tanggal mulai, bulan ke-berapa, persen imbal hasil, status.
+- Kartu ringkasan: modal berjalan, hak bagi hasil berjalan, jumlah investasi.
+- Daftar investasi per MOU: proyek, nominal, tanggal mulai, bulan ke-berapa, persen hak bagi hasil, status.
 - Navigasi: Investasi · Penawaran · Kalkulator.
 
 ### 2. Detail investasi
-- Ringkasan angka: modal, sisa modal, imbal hasil sampai hari ini, persen bulan berjalan.
+- Ringkasan angka: modal, sisa modal, hak bagi hasil sampai hari ini, persen bulan berjalan.
 - Status proyek: fase & tahap, progres realisasi, grafik Kurva S, jadwal SPK (mulai – selesai).
 - Tombol **Ajukan penarikan** (dialog: nominal modal yang ditarik + catatan; boleh sebagian).
 - Riwayat penarikan: status Diajukan / Disetujui / Dibayar / Ditolak / Dibatalkan, tanggal jadwal, tanggal
-  bayar, imbal hasil yang dibayar, alasan penolakan, bukti transfer; tombol Batalkan selama masih Diajukan.
+  bayar, hak bagi hasil yang dibayar, alasan penolakan, bukti transfer; tombol Batalkan selama masih Diajukan.
 - Daftar laporan harian PM yang sudah terkirim.
 - Unduh MOU (scan bertanda tangan bila sudah diunggah staf, selain itu PDF buatan ERP).
 - Investor **tidak** melihat biaya, belanja, maupun RAB.
@@ -105,7 +105,7 @@ bahasa.
 - Jawaban: **Berminat** (+ rencana nominal, minimal sesuai penawaran) atau **Tidak berminat**; jawaban bisa
   diubah selama penawaran dibuka.
 
-### 5. Kalkulator imbal hasil
+### 5. Kalkulator hak bagi hasil
 - Isi nominal + lama (bulan), tampil tabel per bulan: persen dan keuntungan.
 - Aturan saat ini: 2% per bulan berjalan, maksimal 10% per MOU (angka diambil dari ERP).
 
@@ -135,6 +135,6 @@ bahasa.
 | `/investor/investasi/{id}` | Detail investasi |
 | `/investor/investasi/{id}/laporan/{report}` | Laporan harian (investor) |
 | `/investor/penawaran` | Penawaran proyek |
-| `/investor/kalkulator` | Kalkulator imbal hasil |
+| `/investor/kalkulator` | Kalkulator hak bagi hasil |
 | `/investor/notifikasi` | Notifikasi |
 | `/investor/akun` | Akun & password |

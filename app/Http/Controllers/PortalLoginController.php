@@ -92,6 +92,8 @@ class PortalLoginController extends Controller
         $request->session()->put('portal.scope', null);
         $request->session()->put('portal.label', 'Investor');
         $request->session()->put('portal.viewer_name', $data['investor']['name'] ?? $validated['email']);
+        // Password awal dari staf: EnsurePortalSession menahan di halaman ganti password.
+        $request->session()->put('portal.must_change_password', (bool) ($data['investor']['must_change_password'] ?? false));
 
         return redirect()->intended(route('investor.home'));
     }
@@ -107,7 +109,7 @@ class PortalLoginController extends Controller
             (new ErpApiClient)->send('post', '/investor/logout');
         }
 
-        $request->session()->forget(['portal.kind', 'portal.token', 'portal.scope', 'portal.label', 'portal.viewer_name', 'portal.investor_unread', 'portal.investor_summary']);
+        $request->session()->forget(['portal.kind', 'portal.token', 'portal.scope', 'portal.label', 'portal.viewer_name', 'portal.must_change_password', 'portal.investor_unread', 'portal.investor_summary']);
         $request->session()->regenerate();
 
         return redirect()->route('login');

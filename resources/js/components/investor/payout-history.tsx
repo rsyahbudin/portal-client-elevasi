@@ -58,11 +58,11 @@ export function PayoutHistory({
                                 </span>
                                 <span className="text-[13px] text-dim">
                                     {paid
-                                        ? `modal ${formatRupiah(p.principal_amount)} + imbal ${formatRupiah(p.return_amount)} (${+p.return_rate.toFixed(2)}%)`
+                                        ? `modal ${formatRupiah(p.principal_amount)} + bagi hasil ${formatRupiah(p.return_amount)} (${+p.return_rate.toFixed(2)}%)`
                                         : p.status === 'rejected' ||
                                             p.status === 'cancelled'
                                           ? 'modal'
-                                          : 'modal, belum termasuk imbal hasil'}
+                                          : 'modal, belum termasuk hak bagi hasil'}
                                 </span>
                             </div>
                             <div className="col-span-2 row-start-2 flex min-w-0 flex-col gap-1 text-[13px] text-ink-2 md:col-span-1 md:row-start-auto">

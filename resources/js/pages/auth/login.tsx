@@ -27,7 +27,7 @@ const MARQUEE = [
 const CHIPS = [
     { label: 'Laporan harian dari PM', color: 'bg-brand' },
     { label: 'Foto & video lapangan', color: 'bg-info' },
-    { label: 'Imbal hasil investor', color: 'bg-success' },
+    { label: 'Hak bagi hasil investor', color: 'bg-success' },
 ];
 
 /**

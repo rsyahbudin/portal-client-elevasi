@@ -4,6 +4,7 @@ import { NotificationBell } from '@/components/el/notifications';
 import { EmptyState, ErpAlert } from '@/components/el/states';
 import { InfoTip } from '@/components/info-tip';
 import { PageTitle } from '@/components/investor/page-title';
+import { formatRate, ratesOf } from '@/lib/investment-return';
 import type { ReturnRates } from '@/lib/investment-return';
 import {
     cn,
@@ -42,7 +43,7 @@ function MonthBlocks({
     inv: InvestmentRow;
     rates: ReturnRates;
 }) {
-    const blocks = Math.max(1, Math.round(rates.max_rate / rates.monthly_rate));
+    const blocks = Math.max(1, Math.ceil(rates.max_rate / rates.monthly_rate));
     const atMax = inv.rate >= rates.max_rate;
     const months =
         inv.status === 'active' ? inv.months : Math.min(inv.months, blocks);
@@ -72,7 +73,7 @@ function MonthBlocks({
                                   : 'bg-[#1d2026] text-[#5a606b]',
                         )}
                     >
-                        {pct}%
+                        {formatRate(pct)}%
                     </span>
                 );
             })}
@@ -169,15 +170,15 @@ export default function InvestorHome({
                         </div>
                     </div>
                     <Total
-                        label="Imbal hasil berjalan"
-                        tip={`Yang belum dibayar, sampai hari ini. ${rates.monthly_rate}% per bulan berjalan, maksimal ${rates.max_rate}% per MOU.`}
+                        label="Hak bagi hasil berjalan"
+                        tip={`Yang belum dibayar, sampai hari ini. Dihitung per bulan berjalan dengan persen di tiap MOU.`}
                         value={runningReturn}
                         className="text-success"
                         plus
                     />
                     <Total
                         label="Sudah dibayar"
-                        tip="Modal yang dikembalikan + imbal hasil yang sudah ditransfer ke Anda."
+                        tip="Modal yang dikembalikan + hak bagi hasil yang sudah ditransfer ke Anda."
                         value={totals.paid_total}
                     />
                 </section>
@@ -191,7 +192,7 @@ export default function InvestorHome({
                                 Lini masa MOU
                             </h2>
                             <span className="font-mono text-xs text-dim">
-                                SETIAP BLOK = 1 BULAN · +{rates.monthly_rate}%
+                                SETIAP BLOK = 1 BULAN
                             </span>
                         </div>
                         {investments.length === 0 ? (
@@ -206,12 +207,13 @@ export default function InvestorHome({
                             </div>
                         ) : (
                             investments.map((inv) => {
-                                const atMax = inv.rate >= rates.max_rate;
+                                const own = ratesOf(inv, rates);
+                                const atMax = inv.rate >= own.max_rate;
                                 const status =
                                     inv.status !== 'active'
                                         ? inv.status_label
                                         : atMax
-                                          ? 'Imbal hasil maksimal'
+                                          ? 'Hak bagi hasil maksimal'
                                           : `Bulan ke-${inv.months} berjalan`;
                                 const tone =
                                     inv.status !== 'active'
@@ -251,7 +253,7 @@ export default function InvestorHome({
                                         <div className="flex min-w-0 flex-[999_1_300px] flex-col gap-2">
                                             <MonthBlocks
                                                 inv={inv}
-                                                rates={rates}
+                                                rates={own}
                                             />
                                             <div className="flex justify-between gap-2 text-xs text-dim">
                                                 <span>
@@ -288,8 +290,8 @@ export default function InvestorHome({
                                                 </span>
                                                 <span className="text-xs text-dim">
                                                     {inv.status === 'active'
-                                                        ? 'imbal hasil berjalan'
-                                                        : 'imbal hasil dibayar'}
+                                                        ? 'hak bagi hasil berjalan'
+                                                        : 'hak bagi hasil dibayar'}
                                                 </span>
                                             </span>
                                             <span className="grid size-10 place-items-center rounded-xl bg-[#23262c] transition-all group-hover:bg-brand group-hover:text-bg">
@@ -351,7 +353,7 @@ export default function InvestorHome({
                         >
                             <span className="el-label">Kalkulator</span>
                             <span className="font-display text-[26px] leading-[1.02] font-extrabold tracking-[-0.03em]">
-                                Simulasi imbal hasil
+                                Simulasi hak bagi hasil
                             </span>
                             <span className="font-bold text-brand">
                                 Buka kalkulator →

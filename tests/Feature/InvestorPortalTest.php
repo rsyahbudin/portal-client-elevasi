@@ -173,4 +173,26 @@ class InvestorPortalTest extends TestCase
         $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
         $this->assertSame('%PDF-1.4', $response->streamedContent());
     }
+
+    public function test_temporary_password_must_be_changed_first(): void
+    {
+        Http::fake([
+            '*/investor/login' => Http::response(['token' => 'abc', 'investor' => ['name' => 'Budi', 'must_change_password' => true]]),
+            '*/investor/me' => Http::response(['investor' => ['name' => 'Budi', 'unread_notifications' => 0]]),
+            '*/investor/password' => Http::response(['ok' => true]),
+        ]);
+
+        $this->post('/login', ['mode' => 'investor', 'email' => 'budi@example.com', 'password' => 'melati4821'])
+            ->assertSessionHas('portal.must_change_password', true);
+
+        $this->get('/investor')->assertRedirect('/investor/akun');
+        $this->get('/investor/penawaran')->assertRedirect('/investor/akun');
+        $this->get('/investor/akun')->assertInertia(fn (Assert $p) => $p->component('investor/account')->where('portal.must_change_password', true));
+
+        $this->put('/investor/akun/password', ['current_password' => 'melati4821', 'password' => 'melati4821', 'password_confirmation' => 'melati4821'])
+            ->assertSessionHasErrors('password');
+        $this->put('/investor/akun/password', ['current_password' => 'melati4821', 'password' => 'baru12345', 'password_confirmation' => 'baru12345'])
+            ->assertRedirect('/investor')
+            ->assertSessionMissing('portal.must_change_password');
+    }
 }

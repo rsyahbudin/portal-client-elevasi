@@ -8,6 +8,7 @@ import { AdministrationSteps } from '@/components/investor/administration-steps'
 import { PayoutHistory } from '@/components/investor/payout-history';
 import { PayoutRequestDialog } from '@/components/investor/payout-request-dialog';
 import { Paginator } from '@/components/paginator';
+import { formatRate, ratesOf } from '@/lib/investment-return';
 import type { ReturnRates } from '@/lib/investment-return';
 import { reportTitle } from '@/lib/report';
 import {
@@ -61,8 +62,9 @@ export default function InvestorInvestment({
     payouts,
     projectInfo: info,
     reports,
-    rates,
+    rates: defaultRates,
 }: Props) {
+    const rates = ratesOf(inv, defaultRates);
     const [requesting, setRequesting] = useState(false);
     const [cancelling, setCancelling] = useState<number | null>(null);
     const base = `/investor/investasi/${inv.id}`;
@@ -71,7 +73,7 @@ export default function InvestorInvestment({
     const statusChip =
         inv.status === 'active'
             ? atMax
-                ? 'IMBAL HASIL MAKSIMAL'
+                ? 'HAK BAGI HASIL MAKSIMAL'
                 : `BERJALAN · BULAN KE-${inv.months}`
             : inv.status_label.toUpperCase();
 
@@ -133,8 +135,8 @@ export default function InvestorInvestment({
             <section className="flex flex-wrap items-center gap-4 rounded-[26px] border border-line bg-surface p-4 sm:gap-[22px] sm:p-[22px]">
                 <ProgressRing
                     pct={(inv.rate / rates.max_rate) * 100}
-                    label={`${+inv.rate.toFixed(2)}%`}
-                    sub={`dari ${rates.max_rate}%`}
+                    label={`${formatRate(inv.rate)}%`}
+                    sub={`dari ${formatRate(rates.max_rate)}%`}
                     color={atMax ? 'var(--color-success)' : undefined}
                 />
                 <div className="flex min-w-0 flex-[1_1_170px] flex-col gap-1.5 sm:flex-[1_1_260px]">
@@ -208,8 +210,8 @@ export default function InvestorInvestment({
                     hint={`dari ${formatRupiah(inv.amount)}`}
                 />
                 <Stat
-                    label="Imbal hasil berjalan"
-                    tip={`Yang belum dibayar, sampai hari ini. ${rates.monthly_rate}% per bulan berjalan, maksimal ${rates.max_rate}% per MOU.`}
+                    label="Hak bagi hasil berjalan"
+                    tip={`Yang belum dibayar, sampai hari ini. ${formatRate(rates.monthly_rate)}% per bulan berjalan, maksimal ${formatRate(rates.max_rate)}% per MOU.`}
                     value={formatRupiah(inv.accrued_return - inv.paid_return)}
                     valueClass="text-success"
                 />
@@ -228,7 +230,7 @@ export default function InvestorInvestment({
                     value={formatRupiah(inv.paid_principal + inv.paid_return)}
                     hint={
                         inv.paid_return
-                            ? `imbal ${formatRupiah(inv.paid_return)}`
+                            ? `bagi hasil ${formatRupiah(inv.paid_return)}`
                             : undefined
                     }
                 />

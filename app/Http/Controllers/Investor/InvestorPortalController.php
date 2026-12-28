@@ -164,16 +164,22 @@ class InvestorPortalController extends Controller
     {
         $data = $request->validate([
             'current_password' => 'required|string',
-            'password' => 'required|string|min:8|confirmed',
-        ], [], ['current_password' => 'password lama', 'password' => 'password baru']);
+            'password' => 'required|string|min:8|confirmed|different:current_password',
+        ], ['password.different' => 'Password baru harus berbeda dari password lama.'], ['current_password' => 'password lama', 'password' => 'password baru']);
 
         $data['password_confirmation'] = $request->input('password_confirmation');
 
-        return $this->afterSend((new ErpApiClient)->send('put', '/investor/password', $data), 'Password diganti.');
+        $response = (new ErpApiClient)->send('put', '/investor/password', $data);
+        $back = $this->afterSend($response, 'Password diganti.');
+
+        // Password awal sudah diganti: lanjut ke beranda.
+        return $response?->successful() && $request->session()->pull('portal.must_change_password')
+            ? redirect()->route('investor.home')
+            : $back;
     }
 
     /**
-     * Angka rumus imbal hasil dari ERP (satu sumber `config/investment.php`);
+     * Angka rumus hak bagi hasil dari ERP (satu sumber `config/investment.php`);
      * cadangan 2% / 10% bila ERP tidak menjawab, hanya untuk simulasi.
      *
      * @return array{monthly_rate: float, max_rate: float}

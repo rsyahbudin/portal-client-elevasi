@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'portal' => [
                 'kind' => $request->session()->get('portal.token') ? $request->session()->get('portal.kind', 'client') : null,
+                'must_change_password' => (bool) $request->session()->get('portal.must_change_password'),
                 'unread' => fn () => $this->investorUnread($request),
                 'scope' => $request->session()->get('portal.scope'),
                 'label' => $request->session()->get('portal.label'),
@@ -78,7 +79,7 @@ class HandleInertiaRequests extends Middleware
     /** @return array{name: string|null, active_count: int, open_offers: int}|null */
     private function investorSummary(Request $request): ?array
     {
-        if ($request->session()->get('portal.kind') !== 'investor' || ! $request->session()->get('portal.token')) {
+        if ($request->session()->get('portal.kind') !== 'investor' || ! $request->session()->get('portal.token') || $request->session()->get('portal.must_change_password')) {
             return null;
         }
 

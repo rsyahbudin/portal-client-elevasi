@@ -35,6 +35,9 @@ export interface InvestmentRow {
     accrued_return: number;
     months: number;
     rate: number;
+    /** Persen hak bagi hasil MOU ini (ERP lama belum mengirimnya). */
+    monthly_rate?: number;
+    max_rate?: number;
 }
 
 export interface PayoutRow {

@@ -30,6 +30,11 @@ class EnsurePortalSession
             return redirect()->route($current === 'investor' ? 'investor.home' : 'dashboard');
         }
 
+        // Masuk dengan password awal dari staf: ganti dulu sebelum membuka yang lain (ERP juga menolak datanya).
+        if ($request->session()->get('portal.must_change_password') && ! $request->routeIs('investor.account', 'investor.password')) {
+            return redirect()->route('investor.account');
+        }
+
         return $next($request);
     }
 }
